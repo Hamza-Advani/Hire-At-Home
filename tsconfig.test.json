@@ -28,6 +28,8 @@
     "tests/unit",
     "tests/db",
     "src/data",
-    "src/lib"
+    "src/lib",
+    "supabase/functions/_shared/turnstile.ts",
+    "supabase/functions/_shared/validate.ts"
   ]
 }
