@@ -20,11 +20,27 @@ under the relevant section. Dates are Pakistan time (PKT).
 2. **Stack versions.** Vite 8, React 19, React Router 8, TypeScript 7, oxlint (the current Vite template's linter), Vitest 5, Playwright 1.65.
 3. **CI Turnstile key.** CI and local E2E use Cloudflare's documented always-pass test site key `1x00000000000000000000AA`, so tests do not depend on the real widget's allowed hostnames. Production uses the real site key from env.
 4. **Commit trailer model name.** The brief asked for a `Claude Haiku 5.5` co-author trailer, but the session actually ran on Claude Opus 5.5. Commits use the accurate model name, plus the requested `Claude-Session` line, so the attribution stays truthful.
+5. **Baseline migration for the unseen live schema.** The live schema (profiles, worker_profiles, bookings, reviews, booking_contact_phone) could not be read because the Supabase CLI is not logged in. `20261209000100_baseline_existing_schema.sql` reconstructs it with `IF NOT EXISTS` only, so it is a no-op on the live database. `booking_contact_phone` is created only if missing, so the live definition is never overwritten. New CHECK constraints on old tables are `NOT VALID`, so existing rows cannot fail the migration.
+6. **Policies on the four original tables are replaced.** The security migration drops every existing policy on profiles, worker_profiles, bookings and reviews and recreates a known, tested set. Unknown leftover permissive policies could otherwise widen access, because policies are OR-ed.
+7. **Phone numbers use column privileges.** `profiles.phone` is not granted to anon or authenticated at all. Users read their own phone through `get_my_profile()`. Employers get a worker's phone only from `booking_contact_phone()` once the booking is accepted.
+8. **Writes that need Turnstile go through the service role.** Bookings, reviews and complaints cannot be inserted by clients. The `turnstile-verify` Edge Function checks the token, then calls `create_booking`, `submit_review` or `submit_complaint` (executable by service_role only). Those functions re-check every rule and the rate limits in the database.
+9. **Rate limits live in Postgres.** `check_rate_limit()` stores timestamps in `rate_limit_events` under an advisory lock. Limits: OTP 5 per 15 min per email, bookings 10/h, complaints 5/h, reviews 10/h per user.
+10. **Booking status rules.** requested to accepted or declined (worker only). requested to cancelled (employer or admin). accepted to completed (either party). Nothing else.
+11. **Ratings.** `worker_profiles.rating_avg` and `rating_count` are recalculated by a trigger on reviews insert, update or delete. Clients cannot write them.
+12. **Admin role is never self-assigned.** The sign-up trigger accepts only employer or worker from metadata. Admin is set by the seed script (service role) or by another admin via `admin_set_role()`.
+13. **RLS tests run on PGlite.** Docker is unavailable, so `tests/db/rls.test.ts` runs the real migrations in PGlite with Supabase's roles, auth schema and default grants emulated (36 checks). `supabase/tests/rls_checks.sql` repeats the three required checks against the live database in a rolled-back transaction.
+14. **Area zones and coordinates are approximate.** Each area is put in the closest of the six zones. Keamari and Kemari are placed in Karachi West because Keamari district is not one of the six zones. Pins are neighbourhood centres, good for the map but not for addresses.
 
 ## Bugs found and fixed
 
-_None yet._
+1. **Profiles policy would fail for anonymous visitors.** The first draft of `profiles_select` ran a subquery on `bookings`, which anon has no privilege on, so the public worker directory would error with "permission denied". Fixed by moving the check into the security-definer helper `shares_booking_with()`.
+2. **One-letter names would block sign-up.** `handle_new_user` copied any `full_name`, but the new length check needs 2 to 80 characters. Names shorter than 2 are now stored as NULL.
+3. **Vitest did not exit after the DB tests.** The PGlite instance kept the worker alive. Fixed with `afterAll(() => db.close())`.
 
 ## Unconfirmed items (owner to confirm)
 
-_Added as work progresses._
+- **Not seeded (unconfirmed places):** Tempis, Jabar, Potential Akai Restaurant. Add them through /admin, Areas tab, once confirmed.
+- **Spelling to check:** Sulzia Bazaar, Manakwara, Pintura. Also Shoba Bazaar, Gulshan-e-Nepal and Teen Kati Padi, whose exact locations could not be confirmed.
+- **Likely duplicates kept as given:** Naazimabad and Nazimabad, Keamari and Kemari, Defence and DHA. All were in the brief, so all are seeded. Merge any duplicates through /admin.
+- **Service list:** Ghar ka kaam, Driver, Repairs, Cook, Nanny, and "Dukan/Office" (a default for shop and office help). The owner must confirm.
+- **Zone placement** of each area (see decision 14).
