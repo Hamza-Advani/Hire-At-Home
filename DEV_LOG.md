@@ -30,18 +30,18 @@ under the relevant section. Dates are Pakistan time (PKT).
 12. **Admin role is never self-assigned.** The sign-up trigger accepts only employer or worker from metadata. Admin is set by the seed script (service role) or by another admin via `admin_set_role()`.
 13. **RLS tests run on PGlite.** Docker is unavailable, so `tests/db/rls.test.ts` runs the real migrations in PGlite with Supabase's roles, auth schema and default grants emulated (36 checks). `supabase/tests/rls_checks.sql` repeats the three required checks against the live database in a rolled-back transaction.
 14. **Area zones and coordinates are approximate.** Each area is put in the closest of the six zones. Keamari and Kemari are placed in Karachi West because Keamari district is not one of the six zones. Pins are neighbourhood centres, good for the map but not for addresses.
-15. **Demo mode.** Without  the site still works read-only from the bundled sample data (), and a banner says so. Account actions show a clear "backend not connected" message. This keeps the deployed site demonstrable while the Supabase CLI is blocked.
-16. **Search filtering runs on the client.**  fetches up to 500 worker profiles and  filters them. Demo and live mode then behave the same, and the logic is unit-tested. This is fine for a Karachi-only marketplace of this size. Move filtering into SQL if the worker count grows past a few hundred.
+15. **Demo mode.** Without `VITE_SUPABASE_PUBLISHABLE_KEY` the site still works read-only from the bundled sample data (`src/data/sampleData.ts`), and a banner says so. Account actions show a clear "backend not connected" message. This keeps the deployed site demonstrable while the Supabase CLI is blocked.
+16. **Search filtering runs on the client.** `listWorkers()` fetches up to 500 worker profiles and `filterWorkers()` filters them. Demo and live mode then behave the same, and the logic is unit-tested. This is fine for a Karachi-only marketplace of this size. Move filtering into SQL if the worker count grows past a few hundred.
 17. **Lazy Sentry and map.** Sentry loads after first paint, and Leaflet loads only when the map is shown. The map is on by default on wide screens and behind a "Show map" button on phones. This keeps the main bundle about 86 KB gzipped for mobile Lighthouse.
-18. **Sample phone numbers** use the unallocated  prefix () so they cannot reach anyone.
+18. **Sample phone numbers** use the unallocated `0399` prefix (`0399-00000NN`) so they cannot reach anyone.
 
 ## Bugs found and fixed
 
 1. **Profiles policy would fail for anonymous visitors.** The first draft of `profiles_select` ran a subquery on `bookings`, which anon has no privilege on, so the public worker directory would error with "permission denied". Fixed by moving the check into the security-definer helper `shares_booking_with()`.
 2. **One-letter names would block sign-up.** `handle_new_user` copied any `full_name`, but the new length check needs 2 to 80 characters. Names shorter than 2 are now stored as NULL.
-4. **Quick filter changes on /search overwrote each other.** Found by a flaky E2E run: unticking a zone and then ticking "Available now only" straight after lost one of the two changes. Each update merged into the filters captured at the last render. Fixed by using the functional form of , so every change builds on the latest URL. The test passed 50 of 50 repeated runs afterwards.
-5. **Sentry bloated the main bundle** (118 KB gzipped). Fixed by loading Sentry with a dynamic import after first paint, with a small queue for early events (86 KB).
 3. **Vitest did not exit after the DB tests.** The PGlite instance kept the worker alive. Fixed with `afterAll(() => db.close())`.
+4. **Quick filter changes on /search overwrote each other.** Found by a flaky E2E run: unticking a zone and then ticking "Available now only" straight after lost one of the two changes. Each update merged into the filters captured at the last render. Fixed by using the functional form of `setSearchParams`, so every change builds on the latest URL. The test passed 50 of 50 repeated runs afterwards.
+5. **Sentry bloated the main bundle** (118 KB gzipped). Fixed by loading Sentry with a dynamic import after first paint, with a small queue for early events (86 KB).
 
 ## Unconfirmed items (owner to confirm)
 
