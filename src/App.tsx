@@ -11,6 +11,8 @@ const SearchPage = lazy(() => import('./pages/SearchPage'))
 const WorkerProfilePage = lazy(() => import('./pages/WorkerProfilePage'))
 const BookingRequestPage = lazy(() => import('./pages/BookingRequestPage'))
 const DashboardPage = lazy(() => import('./pages/DashboardPage'))
+const ComplaintsPage = lazy(() => import('./pages/ComplaintsPage'))
+const AdminPage = lazy(() => import('./pages/AdminPage'))
 const SignInPage = lazy(() => import('./pages/SignInPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 
@@ -30,6 +32,15 @@ export default function App() {
                 element={
                   <RequireAuth>
                     <DashboardPage />
+                  </RequireAuth>
+                }
+              />
+              <Route path="/complaints" element={<ComplaintsPage />} />
+              <Route
+                path="/admin"
+                element={
+                  <RequireAuth roles={['admin']}>
+                    <AdminPage />
                   </RequireAuth>
                 }
               />
