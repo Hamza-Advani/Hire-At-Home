@@ -10,7 +10,7 @@ under the relevant section. Dates are Pakistan time (PKT).
 | `gh auth status` | Logged in as `Hamza-Advani` (scopes: repo, workflow, gist, read:org) |
 | `vercel whoami` | Logged in as `hamzaadvani2006-1055` |
 | `supabase projects list` | **Blocked.** Supabase CLI not installed globally; `npx supabase` (v3.5.0) works but reports `AccessTokenRequiredError` (not logged in, no `SUPABASE_ACCESS_TOKEN`). |
-| `.env.local` | **Not present** in the project folder. No secrets were available, so nothing secret was read or printed. |
+| `.env.local` | **Not present** in the project folder. No secrets were available, so nothing secret was read or printed. (Later, `vercel link` created one holding only a Vercel OIDC token; see decision 26.) |
 | Docker / psql | Not installed, so no local Supabase stack. RLS is tested with PGlite (Postgres compiled to WASM) instead. |
 | Repository | `main` held only a README. Ruleset `main-protection` requires a PR (0 approvals), blocks force-push and deletion. |
 
