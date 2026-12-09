@@ -25,7 +25,8 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react(), searchConsoleVerification(env.VITE_GOOGLE_SITE_VERIFICATION)],
     build: {
-      sourcemap: 'hidden',
+      // Source maps are only produced for the Sentry upload, never served publicly.
+      sourcemap: process.env.SENTRY_AUTH_TOKEN ? 'hidden' : false,
       target: 'es2022',
     },
   }
