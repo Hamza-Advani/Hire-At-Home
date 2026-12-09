@@ -55,6 +55,8 @@ under the relevant section. Dates are Pakistan time (PKT).
 8. **The Turnstile E2E check could not find the widget's iframe.** Cloudflare now renders the widget inside a closed shadow root. The test asserts on the widget's hidden `cf-turnstile-response` input and the challenges.cloudflare.com frame instead.
 9. **Playwright web server would not start after setting `webServer.env`.** That option replaces the whole environment (PATH included) instead of merging. Fixed by spreading `process.env` first.
 10. **Map crash when leaving search (found by Playwright against production).** Clicking a worker while the map was still fitting its bounds logged `Cannot read properties of undefined (reading '_leaflet_pos')`: Leaflet's zoom-transition handler ran after the map had been removed. Locally the timing never lined up; it showed up on production. Fixed by calling `stop()` and `off()` before `remove()`, and by not animating the programmatic `fitBounds`/`setView`. Verified with 162 repeated search and profile runs.
+11. **Layout shift on /search (Lighthouse CLS 0.226).** While a lazy route loaded, the small Suspense spinner let the footer sit high on the screen; the page then pushed it down. `main` now has `min-height: 100svh`, so the footer always starts below the fold. Measured CLS afterwards: 0.000 on home, search and profile.
+12. **"Process from config.webServer was not able to start" (recurring locally).** The Playwright web server runs `npm run build`, which runs `tsc -b`, and that type-checks `tests/e2e` too. A scratch spec with a type error therefore failed the build, and Playwright only reported the generic message. Run with `DEBUG=pw:webserver` to see the real error.
 
 ## Unconfirmed items (owner to confirm)
 
