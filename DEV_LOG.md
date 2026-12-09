@@ -54,6 +54,7 @@ under the relevant section. Dates are Pakistan time (PKT).
 7. **Adding auth pulled supabase-js into the main bundle** (145 KB gzipped). Fixed with the lazy client (decision 19): back to 89 KB.
 8. **The Turnstile E2E check could not find the widget's iframe.** Cloudflare now renders the widget inside a closed shadow root. The test asserts on the widget's hidden `cf-turnstile-response` input and the challenges.cloudflare.com frame instead.
 9. **Playwright web server would not start after setting `webServer.env`.** That option replaces the whole environment (PATH included) instead of merging. Fixed by spreading `process.env` first.
+10. **Map crash when leaving search (found by Playwright against production).** Clicking a worker while the map was still fitting its bounds logged `Cannot read properties of undefined (reading '_leaflet_pos')`: Leaflet's zoom-transition handler ran after the map had been removed. Locally the timing never lined up; it showed up on production. Fixed by calling `stop()` and `off()` before `remove()`, and by not animating the programmatic `fitBounds`/`setView`. Verified with 162 repeated search and profile runs.
 
 ## Unconfirmed items (owner to confirm)
 

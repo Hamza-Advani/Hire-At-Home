@@ -41,6 +41,10 @@ export default function WorkerMap({ workers, areas }: Props) {
     }).addTo(map.current)
     layer.current = L.layerGroup().addTo(map.current)
     return () => {
+      // Stop any pan/zoom in flight first: removing a map mid-animation makes
+      // Leaflet's transition-end handler read a deleted pane (_leaflet_pos error).
+      map.current?.stop()
+      map.current?.off()
       map.current?.remove()
       map.current = null
     }
@@ -77,8 +81,8 @@ export default function WorkerMap({ workers, areas }: Props) {
       marker.bindPopup(popup)
       marker.addTo(group)
     }
-    if (points.length > 0) map.current.fitBounds(L.latLngBounds(points), { padding: [30, 30], maxZoom: 13 })
-    else map.current.setView(KARACHI_CENTER, 11)
+    if (points.length > 0) map.current.fitBounds(L.latLngBounds(points), { padding: [30, 30], maxZoom: 13, animate: false })
+    else map.current.setView(KARACHI_CENTER, 11, { animate: false })
   }, [workers, areas, navigate])
 
   return (
