@@ -8,7 +8,7 @@ import { AREAS } from '../data/areas'
 import { SAMPLE_REVIEWS, SAMPLE_WORKERS } from '../data/sampleData'
 import { SERVICES } from '../data/services'
 import { summarizeRatings } from './rating'
-import { supabase } from './supabase'
+import { getSupabase } from './supabase'
 import type { AreaRef, AvailabilityWindow, Review, ServiceRef, WorkerDetail, WorkerSummary } from './types'
 
 const MAX_WORKERS = 500
@@ -112,6 +112,7 @@ const hhmm = (t: string) => t.slice(0, 5)
 /* ------------------------------------------------------------------ */
 
 export async function listAreas(): Promise<AreaRef[]> {
+  const supabase = await getSupabase()
   if (!supabase) return AREAS
   const { data, error } = await supabase.from('areas').select('id, name, zone, lat, lng').order('name')
   if (error) throw error
@@ -119,6 +120,7 @@ export async function listAreas(): Promise<AreaRef[]> {
 }
 
 export async function listServices(): Promise<ServiceRef[]> {
+  const supabase = await getSupabase()
   if (!supabase) return SERVICES
   const { data, error } = await supabase.from('services').select('id, name, slug, description').order('id')
   if (error) throw error
@@ -131,6 +133,7 @@ export async function listServices(): Promise<ServiceRef[]> {
  * identically and the logic is unit-tested.
  */
 export async function listWorkers(): Promise<WorkerSummary[]> {
+  const supabase = await getSupabase()
   if (!supabase) return demoWorkers()
   const { data, error } = await supabase
     .from('worker_profiles')
@@ -144,6 +147,7 @@ export async function listWorkers(): Promise<WorkerSummary[]> {
 
 export async function getWorker(id: string): Promise<WorkerDetail | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null
+  const supabase = await getSupabase()
 
   if (!supabase) {
     const worker = demoWorkers().find((w) => w.id === id)

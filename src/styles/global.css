@@ -620,3 +620,23 @@ th {
 .review-comment {
   margin: var(--space-2) 0;
 }
+
+/* Auth */
+.narrow {
+  max-width: 34rem;
+}
+.label-text {
+  font-weight: 600;
+}
+.turnstile {
+  min-height: 65px;
+}
+.link-button {
+  font: inherit;
+  background: none;
+  border: none;
+  color: var(--color-text);
+  padding: var(--space-2) 0;
+  cursor: pointer;
+  text-decoration: underline;
+}

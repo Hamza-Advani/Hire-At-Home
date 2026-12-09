@@ -34,6 +34,9 @@ under the relevant section. Dates are Pakistan time (PKT).
 16. **Search filtering runs on the client.** `listWorkers()` fetches up to 500 worker profiles and `filterWorkers()` filters them. Demo and live mode then behave the same, and the logic is unit-tested. This is fine for a Karachi-only marketplace of this size. Move filtering into SQL if the worker count grows past a few hundred.
 17. **Lazy Sentry and map.** Sentry loads after first paint, and Leaflet loads only when the map is shown. The map is on by default on wide screens and behind a "Show map" button on phones. This keeps the main bundle about 86 KB gzipped for mobile Lighthouse.
 18. **Sample phone numbers** use the unallocated `0399` prefix (`0399-00000NN`) so they cannot reach anyone.
+19. **Supabase client is lazy-loaded.** `getSupabase()` dynamic-imports `supabase-js` (about 55 KB gzipped) the first time data or auth is needed, so the home page's first paint ships only React, the router and the page (89 KB gzipped).
+20. **One sign-in flow for new and returning users.** Email OTP with `shouldCreateUser: true`. The account type (employer or worker) and name are sent as sign-up metadata and used only when the account is first created. The OTP request goes through `turnstile-verify` (Turnstile + 5 per 15 min rate limit). Code verification uses `supabase.auth.verifyOtp` directly; Supabase rate-limits verifications itself.
+21. **Booking form is visible when signed out.** `/book/:id` renders for everyone, so visitors can see what a booking involves. Submitting asks them to sign in first, and only employer accounts can send a request (also enforced in `create_booking`).
 
 ## Bugs found and fixed
 
@@ -42,6 +45,10 @@ under the relevant section. Dates are Pakistan time (PKT).
 3. **Vitest did not exit after the DB tests.** The PGlite instance kept the worker alive. Fixed with `afterAll(() => db.close())`.
 4. **Quick filter changes on /search overwrote each other.** Found by a flaky E2E run: unticking a zone and then ticking "Available now only" straight after lost one of the two changes. Each update merged into the filters captured at the last render. Fixed by using the functional form of `setSearchParams`, so every change builds on the latest URL. The test passed 50 of 50 repeated runs afterwards.
 5. **Sentry bloated the main bundle** (118 KB gzipped). Fixed by loading Sentry with a dynamic import after first paint, with a small queue for early events (86 KB).
+6. **Search checkbox snapped back in CI.** The first fix for bug 4 was not enough. CI (a faster machine) still failed: "clicking the checkbox did not change its state". React Router applies navigations asynchronously, so a checkbox controlled straight from the URL was reset by React before the new URL arrived. Filters now live in local state that writes through to the URL, and re-sync only when the URL changes from outside (back button, home-page links). A new E2E test covers that path.
+7. **Adding auth pulled supabase-js into the main bundle** (145 KB gzipped). Fixed with the lazy client (decision 19): back to 89 KB.
+8. **The Turnstile E2E check could not find the widget's iframe.** Cloudflare now renders the widget inside a closed shadow root. The test asserts on the widget's hidden `cf-turnstile-response` input and the challenges.cloudflare.com frame instead.
+9. **Playwright web server would not start after setting `webServer.env`.** That option replaces the whole environment (PATH included) instead of merging. Fixed by spreading `process.env` first.
 
 ## Unconfirmed items (owner to confirm)
 
