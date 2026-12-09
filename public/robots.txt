@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /signin
+Disallow: /book/
+
+Sitemap: https://hire-at-home.vercel.app/sitemap.xml
