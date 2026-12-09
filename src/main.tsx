@@ -1,9 +1,18 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
+import { CrashFallback } from './components/CrashFallback'
+import { ErrorBoundary } from './components/ErrorBoundary'
+import { captureError, initMonitoringWhenIdle } from './lib/monitoring'
+import './styles/global.css'
+
+initMonitoringWhenIdle()
+window.addEventListener('unhandledrejection', (e) => captureError(e.reason, { source: 'unhandledrejection' }))
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary fallback={<CrashFallback />}>
+      <App />
+    </ErrorBoundary>
   </StrictMode>,
 )
