@@ -3,12 +3,14 @@ import { BrowserRouter, Route, Routes } from 'react-router'
 import { AccountNav } from './components/AccountNav'
 import { AuthProvider } from './components/AuthProvider'
 import { Layout } from './components/Layout'
+import { RequireAuth } from './components/RequireAuth'
 import { Loading } from './components/Status'
 import HomePage from './pages/HomePage'
 
 const SearchPage = lazy(() => import('./pages/SearchPage'))
 const WorkerProfilePage = lazy(() => import('./pages/WorkerProfilePage'))
 const BookingRequestPage = lazy(() => import('./pages/BookingRequestPage'))
+const DashboardPage = lazy(() => import('./pages/DashboardPage'))
 const SignInPage = lazy(() => import('./pages/SignInPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 
@@ -23,6 +25,14 @@ export default function App() {
               <Route path="/search" element={<SearchPage />} />
               <Route path="/workers/:id" element={<WorkerProfilePage />} />
               <Route path="/book/:workerId" element={<BookingRequestPage />} />
+              <Route
+                path="/dashboard"
+                element={
+                  <RequireAuth>
+                    <DashboardPage />
+                  </RequireAuth>
+                }
+              />
               <Route path="/signin" element={<SignInPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
