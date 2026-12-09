@@ -169,6 +169,13 @@ a:hover {
 }
 
 /* Footer */
+/* Keep the footer below the fold while lazy routes load, so swapping the
+   Suspense fallback for the page does not shift it (CLS). */
+main {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
 .site-footer {
   background: var(--color-text);
   color: #e9edf2;
