@@ -47,8 +47,16 @@ export function initMonitoring(): Promise<void> {
 export function initMonitoringWhenIdle(): void {
   if (!config.sentryDsn) return
   const start = () => void initMonitoring().catch(() => undefined)
-  if ('requestIdleCallback' in window) window.requestIdleCallback(start, { timeout: 3000 })
-  else setTimeout(start, 1500)
+  // Sentry is the largest script (about 150 KB gzipped). Start it a few seconds
+  // after the page has loaded, in idle time, so it never competes with first
+  // render or early taps on slow phones. Errors before then are queued above.
+  const schedule = () =>
+    setTimeout(() => {
+      if ('requestIdleCallback' in window) window.requestIdleCallback(start, { timeout: 5000 })
+      else start()
+    }, 4000)
+  if (document.readyState === 'complete') schedule()
+  else window.addEventListener('load', schedule, { once: true })
 }
 
 export type BreadcrumbCategory = 'auth' | 'booking' | 'review' | 'complaint' | 'admin'
