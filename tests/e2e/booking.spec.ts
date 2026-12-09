@@ -37,3 +37,8 @@ test.describe('booking request', () => {
   })
 })
 
+test('dashboard needs an account', async ({ page }) => {
+  await page.goto('/dashboard')
+  // Demo deployments explain that sign-in is off; live ones redirect to /signin.
+  await expect(page.getByRole('heading', { name: /Sign-in not available yet|Sign in or create an account/ })).toBeVisible()
+})
