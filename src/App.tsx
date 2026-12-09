@@ -13,6 +13,7 @@ const BookingRequestPage = lazy(() => import('./pages/BookingRequestPage'))
 const DashboardPage = lazy(() => import('./pages/DashboardPage'))
 const ComplaintsPage = lazy(() => import('./pages/ComplaintsPage'))
 const AdminPage = lazy(() => import('./pages/AdminPage'))
+const LegalPage = lazy(() => import('./pages/LegalPage'))
 const SignInPage = lazy(() => import('./pages/SignInPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 
@@ -44,6 +45,8 @@ export default function App() {
                   </RequireAuth>
                 }
               />
+              <Route path="/privacy" element={<LegalPage kind="privacy" />} />
+              <Route path="/terms" element={<LegalPage kind="terms" />} />
               <Route path="/signin" element={<SignInPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
