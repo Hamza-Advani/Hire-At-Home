@@ -62,3 +62,18 @@ test.describe('search', () => {
     await expect(page.locator('.leaflet-interactive').first()).toBeVisible()
   })
 })
+
+test('quick search from home and the back button both drive the filters', async ({ page }) => {
+  await page.goto('/')
+  await page.getByLabel('I need').selectOption({ label: 'Driver' })
+  await page.getByLabel('In', { exact: true }).selectOption('Korangi')
+  await page.getByRole('button', { name: 'Search workers' }).click()
+  await expect(page).toHaveURL(/service=driver/)
+  await expect(page.getByLabel('Service')).toHaveValue('driver')
+  await expect(page.getByLabel('Zone')).toHaveValue('Korangi')
+
+  await page.getByTestId('worker-card').first().getByRole('link').click()
+  await expect(page).toHaveURL(/\/workers\//)
+  await page.goBack()
+  await expect(page.getByLabel('Zone')).toHaveValue('Korangi')
+})

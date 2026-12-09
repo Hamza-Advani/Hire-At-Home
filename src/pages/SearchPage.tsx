@@ -22,7 +22,20 @@ export default function SearchPage() {
     path: '/search',
   })
   const [params, setParams] = useSearchParams()
-  const filters = useMemo(() => filtersFromParams(params), [params])
+  // Local state drives the controls so they update instantly; the URL mirrors
+  // it (shareable links, back button). React Router applies navigations
+  // asynchronously, so controlling inputs straight from the URL made the
+  // checkbox snap back before the new URL arrived.
+  const urlKey = params.toString()
+  const [filters, setFilters] = useState(() => filtersFromParams(params))
+  const [seenUrlKey, setSeenUrlKey] = useState(urlKey)
+  const [writtenKey, setWrittenKey] = useState(urlKey)
+  if (urlKey !== seenUrlKey) {
+    setSeenUrlKey(urlKey)
+    // Adopt the URL only when it changed from outside (back/forward, a link),
+    // not when it is our own write arriving.
+    if (urlKey !== writtenKey) setFilters(filtersFromParams(params))
+  }
   const { areas, services } = useReferenceData()
   const workers = useAsync(listWorkers, [])
   const [showMap, setShowMap] = useState(wideScreen)
@@ -33,20 +46,20 @@ export default function SearchPage() {
   )
   const zoneAreas = areasInZone(areas, filters.zone)
 
+  function apply(next: SearchFilters) {
+    const nextParams = filtersToParams(next)
+    setFilters(next)
+    setWrittenKey(nextParams.toString())
+    setParams(nextParams, { replace: true })
+  }
+
   function update(patch: Partial<SearchFilters>) {
-    // Build on the latest URL, not on this render's filters, so quick
-    // successive changes never overwrite each other.
-    setParams(
-      (prev) => {
-        const next = { ...filtersFromParams(prev), ...patch }
-        // Changing zone clears an area that is not in the new zone.
-        if (patch.zone !== undefined && next.areaId && !areasInZone(areas, next.zone).some((a) => a.id === next.areaId)) {
-          next.areaId = null
-        }
-        return filtersToParams(next)
-      },
-      { replace: true },
-    )
+    const next = { ...filters, ...patch }
+    // Changing zone clears an area that is not in the new zone.
+    if (patch.zone !== undefined && next.areaId && !areasInZone(areas, next.zone).some((a) => a.id === next.areaId)) {
+      next.areaId = null
+    }
+    apply(next)
   }
 
   return (
@@ -119,7 +132,7 @@ export default function SearchPage() {
             />
             Available now only
           </label>
-          <button type="button" className="btn btn-secondary btn-small" onClick={() => setParams(filtersToParams(EMPTY_FILTERS))}>
+          <button type="button" className="btn btn-secondary btn-small" onClick={() => apply(EMPTY_FILTERS)}>
             Clear filters
           </button>
         </form>
