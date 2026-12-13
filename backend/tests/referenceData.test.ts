@@ -1,8 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { AREAS, ZONES } from '../../src/data/areas'
-import { SERVICES } from '../../src/data/services'
+import { AREAS, ZONES } from '../../frontend/src/data/areas'
+import { SERVICES } from '../../frontend/src/data/services'
 
 const migrationsDir = join(process.cwd(), 'supabase', 'migrations')
 const refFile = readdirSync(migrationsDir).find((f) => f.endsWith('_reference_data.sql'))!

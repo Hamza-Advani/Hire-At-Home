@@ -2,6 +2,6 @@
 import { writeFileSync } from 'node:fs'
 import { PRIVACY, TERMS, toMarkdown } from '../src/data/legal.ts'
 
-writeFileSync('PRIVACY.md', toMarkdown(PRIVACY))
-writeFileSync('TERMS.md', toMarkdown(TERMS))
-console.log('Wrote PRIVACY.md and TERMS.md')
+writeFileSync('../docs/PRIVACY.md', toMarkdown(PRIVACY))
+writeFileSync('../docs/TERMS.md', toMarkdown(TERMS))
+console.log('Wrote docs/PRIVACY.md and docs/TERMS.md')

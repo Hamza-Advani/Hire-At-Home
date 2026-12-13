@@ -4,8 +4,8 @@ import { DRAFT_NOTICE, PRIVACY, TERMS, toMarkdown } from '../../src/data/legal'
 
 describe('legal drafts', () => {
   it('PRIVACY.md and TERMS.md match the pages (run `node scripts/legal-md.ts`)', () => {
-    expect(readFileSync('PRIVACY.md', 'utf8')).toBe(toMarkdown(PRIVACY))
-    expect(readFileSync('TERMS.md', 'utf8')).toBe(toMarkdown(TERMS))
+    expect(readFileSync('../docs/PRIVACY.md', 'utf8')).toBe(toMarkdown(PRIVACY))
+    expect(readFileSync('../docs/TERMS.md', 'utf8')).toBe(toMarkdown(TERMS))
   })
   it('are marked as drafts for the owner to review', () => {
     expect(DRAFT_NOTICE).toMatch(/^Draft, owner to review/)

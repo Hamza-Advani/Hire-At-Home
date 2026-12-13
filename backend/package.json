@@ -1,0 +1,24 @@
+{
+  "name": "@hire-at-home/backend",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "description": "HireAtHome backend: Supabase Postgres schema, RLS, RPCs, Edge Functions, seed script and their tests",
+  "scripts": {
+    "lint": "oxlint --deny-warnings tests scripts supabase/functions",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "seed": "tsx --env-file=.env.local scripts/seed.ts"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@types/node": "^26.6.6",
+    "oxlint": "^1.94.0",
+    "tsx": "^4.23.15",
+    "typescript": "~7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

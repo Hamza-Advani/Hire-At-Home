@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { AREAS } from '../../src/data/areas'
-import { SAMPLE_BOOKINGS, SAMPLE_EMPLOYERS, SAMPLE_REVIEWS, SAMPLE_WORKERS } from '../../src/data/sampleData'
+import { SAMPLE_BOOKINGS, SAMPLE_EMPLOYERS, SAMPLE_REVIEWS, SAMPLE_WORKERS } from '../../src/fixtures/sampleData'
 import { SERVICES } from '../../src/data/services'
 import { validatePhone } from '../../src/lib/validation'
 

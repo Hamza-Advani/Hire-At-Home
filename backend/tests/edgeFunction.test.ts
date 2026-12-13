@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { verifyTurnstile } from '../../supabase/functions/_shared/turnstile.ts'
-import * as v from '../../supabase/functions/_shared/validate.ts'
+import { verifyTurnstile } from '../supabase/functions/_shared/turnstile.ts'
+import * as v from '../supabase/functions/_shared/validate.ts'
 
 afterEach(() => vi.unstubAllGlobals())
 
