@@ -34,5 +34,3 @@ test-results
 playwright-report
 blob-report
 coverage
-supabase/.temp
-supabase/.branches

@@ -5,7 +5,7 @@
  * parameterised requests; no SQL is ever built from user input.
  */
 import { AREAS } from '../data/areas'
-import { SAMPLE_REVIEWS, SAMPLE_WORKERS } from '../data/sampleData'
+import { SAMPLE_REVIEWS, SAMPLE_WORKERS } from '../fixtures/sampleData'
 import { SERVICES } from '../data/services'
 import { summarizeRatings } from './rating'
 import { getSupabase } from './supabase'

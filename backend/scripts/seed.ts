@@ -18,7 +18,7 @@
  */
 import { randomBytes } from 'node:crypto'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import { SAMPLE_BOOKINGS, SAMPLE_EMPLOYERS, SAMPLE_REVIEWS, SAMPLE_WORKERS } from '../src/data/sampleData'
+import { SAMPLE_BOOKINGS, SAMPLE_EMPLOYERS, SAMPLE_REVIEWS, SAMPLE_WORKERS } from '../../frontend/src/fixtures/sampleData'
 
 const DAY_MS = 86_400_000
 
