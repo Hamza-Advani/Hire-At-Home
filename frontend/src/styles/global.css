@@ -240,12 +240,6 @@ main {
   padding: var(--space-1) var(--space-3);
   font-size: var(--font-size-sm);
 }
-.btn-whatsapp {
-  background: var(--color-whatsapp);
-}
-.btn-whatsapp:hover {
-  background: #0d5029;
-}
 .btn-row {
   display: flex;
   flex-wrap: wrap;

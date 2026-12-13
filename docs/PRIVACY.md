@@ -36,11 +36,11 @@ We keep your account while it is active. Bookings and reviews are kept for the r
 ## Your choices
 
 - You can update your name, phone number and worker profile from your dashboard at any time.
-- To ask for a copy of your data or for deletion, contact us on WhatsApp at +92 309 2827646.
+- To ask for a copy of your data or for deletion, send a request through the "Report a problem" page while signed in.
 
 ## Sample data
 
-While the service is being tested, some worker profiles and reviews are samples. They are marked "Sample" and use fake phone numbers.
+Any test profile or review is marked "Sample" and uses a fake phone number. Sample records are removed from the live service.
 
 ## Changes
 

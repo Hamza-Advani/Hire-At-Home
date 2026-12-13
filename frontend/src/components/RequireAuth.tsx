@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link, Navigate, useLocation } from 'react-router'
 import { useAuth } from '../lib/auth'
-import { isBackendConfigured } from '../lib/env'
+import { isBackendConfigured, SERVICE_UNAVAILABLE } from '../lib/env'
 import type { Role } from '../lib/types'
 import { Loading } from './Status'
 
@@ -34,8 +34,8 @@ export function RequireAuth({ children, roles }: Props) {
       <Forbidden />
     ) : (
       <div className="page container">
-        <h1>Sign-in not available yet</h1>
-        <p>This demo deployment is not connected to the live backend, so accounts are switched off. You can still browse sample workers.</p>
+        <h1>Accounts are temporarily unavailable</h1>
+        <p>{SERVICE_UNAVAILABLE}</p>
         <Link className="btn" to="/search">
           Browse workers
         </Link>

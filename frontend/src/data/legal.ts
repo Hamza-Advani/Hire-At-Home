@@ -62,13 +62,13 @@ export const PRIVACY: LegalDoc = {
       heading: 'Your choices',
       paragraphs: [
         'You can update your name, phone number and worker profile from your dashboard at any time.',
-        'To ask for a copy of your data or for deletion, contact us on WhatsApp at +92 309 2827646.',
+        'To ask for a copy of your data or for deletion, send a request through the "Report a problem" page while signed in.',
       ],
     },
     {
       heading: 'Sample data',
       paragraphs: [
-        'While the service is being tested, some worker profiles and reviews are samples. They are marked "Sample" and use fake phone numbers.',
+        'Any test profile or review is marked "Sample" and uses a fake phone number. Sample records are removed from the live service.',
       ],
     },
     {
@@ -128,7 +128,7 @@ export const TERMS: LegalDoc = {
       heading: 'Safety and complaints',
       paragraphs: [
         'We do not run background checks on workers unless a profile says so. Use your own judgement when hiring.',
-        'Report problems through the "Report a problem" page or on WhatsApp at +92 309 2827646. In an emergency call 15 (police) or 1122 (rescue).',
+        'Report problems through the "Report a problem" page. In an emergency call 15 (police) or 1122 (rescue).',
         'We may suspend or remove accounts that break these terms.',
       ],
     },

@@ -2,10 +2,9 @@ import { useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router'
 import { Alert, EmptyState, Loading } from '../components/Status'
 import { Turnstile } from '../components/Turnstile'
-import { WhatsAppButton } from '../components/WhatsAppButton'
 import { listComplaints, listMyBookings, submitComplaint } from '../lib/account'
 import { useAuth } from '../lib/auth'
-import { isBackendConfigured } from '../lib/env'
+import { isBackendConfigured, SERVICE_UNAVAILABLE } from '../lib/env'
 import { friendlyError } from '../lib/errors'
 import { usePageMeta } from '../lib/seo'
 import { useAsync } from '../lib/useAsync'
@@ -70,7 +69,7 @@ export default function ComplaintsPage() {
     setErrors(errs)
     if (hasErrors(errs)) return
     if (!isBackendConfigured) {
-      setNotice({ kind: 'info', text: 'Complaints are not connected yet on this demo deployment. Please use WhatsApp for now.' })
+      setNotice({ kind: 'error', text: SERVICE_UNAVAILABLE })
       return
     }
     setBusy(true)
@@ -95,11 +94,8 @@ export default function ComplaintsPage() {
     <div className="page container narrow">
       <h1>Report a problem</h1>
       <p>
-        Tell us about a problem with a booking, a worker or an employer. Our team reviews every report. For anything
-        urgent or unsafe, message us on WhatsApp.
-      </p>
-      <p>
-        <WhatsAppButton label="Urgent? WhatsApp us" message="Assalam o Alaikum, I need urgent help with HireAtHome." />
+        Tell us about a problem with a booking, a worker or an employer. Our team reviews every report. In an
+        emergency call 15 (police) or 1122 (rescue).
       </p>
 
       {!signedIn && isBackendConfigured && (

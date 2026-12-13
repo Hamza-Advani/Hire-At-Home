@@ -1,7 +1,6 @@
 import { Link, useParams } from 'react-router'
 import { StarRating } from '../components/StarRating'
 import { Alert, EmptyState, Loading, SampleBadge } from '../components/Status'
-import { WhatsAppButton } from '../components/WhatsAppButton'
 import { AvailabilityBadge } from '../components/WorkerCard'
 import { getWorker } from '../lib/api'
 import { formatTime, groupByDay } from '../lib/availability'
@@ -123,10 +122,6 @@ export default function WorkerProfilePage() {
                 Not taking bookings
               </span>
             )}
-            <WhatsAppButton
-              label="Ask on WhatsApp"
-              message={`Assalam o Alaikum, I have a question about ${worker.fullName} on HireAtHome.`}
-            />
           </div>
         </section>
 

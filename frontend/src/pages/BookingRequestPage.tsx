@@ -5,7 +5,7 @@ import { Turnstile } from '../components/Turnstile'
 import { requestBooking } from '../lib/account'
 import { getWorker } from '../lib/api'
 import { useAuth } from '../lib/auth'
-import { isBackendConfigured } from '../lib/env'
+import { isBackendConfigured, SERVICE_UNAVAILABLE } from '../lib/env'
 import { friendlyError } from '../lib/errors'
 import { captureError } from '../lib/monitoring'
 import { usePageMeta } from '../lib/seo'
@@ -74,7 +74,7 @@ export default function BookingRequestPage() {
     if (hasErrors(errs)) return
 
     if (!isBackendConfigured) {
-      setMessage({ kind: 'info', text: 'Bookings are not connected yet on this demo deployment. This form will work once the live backend is switched on.' })
+      setMessage({ kind: 'error', text: SERVICE_UNAVAILABLE })
       return
     }
     if (!session) {

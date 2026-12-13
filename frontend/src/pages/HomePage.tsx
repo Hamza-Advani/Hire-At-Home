@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { WhatsAppButton } from '../components/WhatsAppButton'
 import { ZONES } from '../data/areas'
 import { SERVICES } from '../data/services'
 import { usePageMeta } from '../lib/seo'
@@ -97,8 +96,11 @@ export default function HomePage() {
 
           <div className="card help-card">
             <h2>Need help choosing?</h2>
-            <p>Message our team on WhatsApp and we will suggest workers near you.</p>
-            <WhatsAppButton message="Assalam o Alaikum, I need help finding a worker on HireAtHome." />
+            <p>Browse workers who are available now, or tell us about a problem and our team will help.</p>
+            <div className="btn-row">
+              <Link className="btn" to="/search?available=1">Available now</Link>
+              <Link className="btn btn-secondary" to="/complaints">Get help</Link>
+            </div>
           </div>
         </div>
       </section>

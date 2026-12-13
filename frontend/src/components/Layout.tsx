@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
-import { isBackendConfigured } from '../lib/env'
-import { WhatsAppButton } from './WhatsAppButton'
+import { useTestFixtures } from '../lib/env'
 
 export interface NavItem {
   to: string
@@ -35,10 +34,11 @@ export function Layout({ children, accountNav }: Props) {
       <a className="skip-link" href="#main">
         Skip to main content
       </a>
-      <div className="sample-banner" role="note">
-        Profiles marked <strong>Sample</strong> are demonstration data and will be removed before real users join.
-        {!isBackendConfigured && ' Demo mode: accounts and bookings are not connected yet.'}
-      </div>
+      {useTestFixtures && (
+        <div className="sample-banner" role="note">
+          Local test build: workers shown are fictional test fixtures.
+        </div>
+      )}
       <header className="site-header">
         <div className="container">
           <Link to="/" className="brand">
@@ -89,7 +89,6 @@ export function Layout({ children, accountNav }: Props) {
             </li>
           </ul>
           <p>HireAtHome serves Karachi only. A CS-102 Web Technologies project, GU-Tech (Al-Ghazali University).</p>
-          <WhatsAppButton label="WhatsApp support" className="btn-small" />
         </div>
       </footer>
     </>

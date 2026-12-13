@@ -22,6 +22,11 @@ function searchConsoleVerification(token: string | undefined): Plugin {
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
+  // A production deployment must talk to the real backend. Fail the Vercel
+  // production build instead of shipping a site that cannot sign anyone in.
+  if (process.env.VERCEL_ENV === 'production' && !(env.VITE_SUPABASE_URL && env.VITE_SUPABASE_PUBLISHABLE_KEY)) {
+    throw new Error('VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY must be set for a production build.')
+  }
   return {
     plugins: [react(), searchConsoleVerification(env.VITE_GOOGLE_SITE_VERIFICATION)],
     build: {
