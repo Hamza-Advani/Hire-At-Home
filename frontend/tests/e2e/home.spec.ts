@@ -13,15 +13,10 @@ test.describe('home page', () => {
     expect(errors).toEqual([])
   })
 
-  test('WhatsApp button links to the support number', async ({ page }) => {
+  test('has no WhatsApp links or demo wording', async ({ page }) => {
     await page.goto('/')
-    const links = page.getByTestId('whatsapp-link')
-    await expect(links.first()).toBeVisible()
-    const hrefs = await links.evaluateAll((els) => els.map((e) => e.getAttribute('href') ?? ''))
-    expect(hrefs.length).toBeGreaterThanOrEqual(2)
-    for (const href of hrefs) expect(href.startsWith('https://wa.me/923092827646')).toBe(true)
-    await expect(links.first()).toHaveAttribute('target', '_blank')
-    await expect(links.first()).toHaveAttribute('rel', /noopener/)
+    await expect(page.locator('a[href*="wa.me"]')).toHaveCount(0)
+    await expect(page.getByText(/demo mode|demo deployment/i)).toHaveCount(0)
   })
 
   test('has a description meta tag and a skip link', async ({ page }) => {

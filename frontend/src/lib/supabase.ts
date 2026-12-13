@@ -1,11 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { config, isBackendConfigured } from './env'
+import { config, isBackendConfigured, SERVICE_UNAVAILABLE } from './env'
 
 /**
  * The browser Supabase client, created with the publishable key only and
  * loaded with a dynamic import so supabase-js is not in the first-paint
- * bundle. Resolves to null in demo mode (no key configured): read-only sample
- * data is shown and actions that need an account are disabled.
+ * bundle. Resolves to null when the backend is not configured.
  */
 let clientPromise: Promise<SupabaseClient> | null = null
 
@@ -21,7 +20,7 @@ export function getSupabase(): Promise<SupabaseClient | null> {
 
 export class BackendUnavailableError extends Error {
   constructor() {
-    super('This action needs the live backend, which is not connected yet. You are viewing sample data.')
+    super(SERVICE_UNAVAILABLE)
     this.name = 'BackendUnavailableError'
   }
 }

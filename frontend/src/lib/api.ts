@@ -1,23 +1,30 @@
 /**
  * Read access to public marketplace data (areas, services, workers, reviews).
- * Uses Supabase when configured; otherwise falls back to the bundled sample
- * data (demo mode). All queries use the Supabase query builder, which sends
+ * Always reads Supabase. Only the E2E/dev build may fall back to the bundled
+ * test fixtures (see useTestFixtures). All queries use the Supabase query builder, which sends
  * parameterised requests; no SQL is ever built from user input.
  */
 import { AREAS } from '../data/areas'
-import { SAMPLE_REVIEWS, SAMPLE_WORKERS } from '../fixtures/sampleData'
 import { SERVICES } from '../data/services'
+import { useTestFixtures } from './env'
 import { summarizeRatings } from './rating'
-import { getSupabase } from './supabase'
+import { BackendUnavailableError, getSupabase } from './supabase'
 import type { AreaRef, AvailabilityWindow, Review, ServiceRef, WorkerDetail, WorkerSummary } from './types'
 
 const MAX_WORKERS = 500
 
 /* ------------------------------------------------------------------ */
-/* Demo-mode data                                                      */
+/* Test fixtures (E2E and local dev only)                              */
 /* ------------------------------------------------------------------ */
 
-function demoWorkers(): WorkerSummary[] {
+async function fixtures() {
+  // Inline env checks (not useTestFixtures) so Vite can drop this import from production bundles.
+  if ((import.meta.env.MODE === 'e2e' || import.meta.env.DEV) && useTestFixtures) return import('../fixtures/sampleData')
+  throw new BackendUnavailableError()
+}
+
+async function fixtureWorkers(): Promise<WorkerSummary[]> {
+  const { SAMPLE_REVIEWS, SAMPLE_WORKERS } = await fixtures()
   return SAMPLE_WORKERS.map((w) => {
     const { avg, count } = summarizeRatings(
       SAMPLE_REVIEWS.filter((r) => r.revieweeId === w.id).map((r) => r.rating),
@@ -129,12 +136,12 @@ export async function listServices(): Promise<ServiceRef[]> {
 
 /**
  * All worker profiles (Karachi-only marketplace, capped at 500). Filtering
- * happens client-side with filterWorkers() so demo mode and live mode behave
- * identically and the logic is unit-tested.
+ * happens client-side with filterWorkers() so the E2E fixtures and live data
+ * behave identically and the logic is unit-tested.
  */
 export async function listWorkers(): Promise<WorkerSummary[]> {
   const supabase = await getSupabase()
-  if (!supabase) return demoWorkers()
+  if (!supabase) return fixtureWorkers()
   const { data, error } = await supabase
     .from('worker_profiles')
     .select(WORKER_SELECT)
@@ -150,7 +157,8 @@ export async function getWorker(id: string): Promise<WorkerDetail | null> {
   const supabase = await getSupabase()
 
   if (!supabase) {
-    const worker = demoWorkers().find((w) => w.id === id)
+    const { SAMPLE_REVIEWS, SAMPLE_WORKERS } = await fixtures()
+    const worker = (await fixtureWorkers()).find((w) => w.id === id)
     const sample = SAMPLE_WORKERS.find((w) => w.id === id)
     if (!worker || !sample) return null
     return {

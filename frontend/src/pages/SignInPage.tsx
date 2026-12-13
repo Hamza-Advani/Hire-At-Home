@@ -3,7 +3,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router'
 import { Alert } from '../components/Status'
 import { Turnstile } from '../components/Turnstile'
 import { useAuth } from '../lib/auth'
-import { isBackendConfigured } from '../lib/env'
+import { isBackendConfigured, SERVICE_UNAVAILABLE } from '../lib/env'
 import { friendlyError } from '../lib/errors'
 import { usePageMeta } from '../lib/seo'
 import type { Role } from '../lib/types'
@@ -44,7 +44,7 @@ export default function SignInPage() {
     setErrors(errs)
     if (errs.email || errs.fullName || errs.captcha) return
     if (!isBackendConfigured) {
-      setMessage('Sign-in is not connected yet on this demo deployment. You can still browse sample workers.')
+      setMessage(SERVICE_UNAVAILABLE)
       return
     }
     setBusy(true)

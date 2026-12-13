@@ -37,7 +37,7 @@ Harassment, discrimination, threats, fraud, fake bookings or reviews, spam, chil
 ## Safety and complaints
 
 - We do not run background checks on workers unless a profile says so. Use your own judgement when hiring.
-- Report problems through the "Report a problem" page or on WhatsApp at +92 309 2827646. In an emergency call 15 (police) or 1122 (rescue).
+- Report problems through the "Report a problem" page. In an emergency call 15 (police) or 1122 (rescue).
 - We may suspend or remove accounts that break these terms.
 
 ## Liability
