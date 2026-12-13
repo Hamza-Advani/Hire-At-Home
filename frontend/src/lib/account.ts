@@ -6,7 +6,7 @@
 import { callProtected } from './edge'
 import { breadcrumb } from './monitoring'
 import { requireSupabase } from './supabase'
-import type { AvailabilityWindow, Booking, BookingStatus, Complaint, ServiceAreaLink } from './types'
+import type { AvailabilityWindow, Booking, BookingStatus, Complaint, ReportStatus, ReportTarget, ServiceAreaLink } from './types'
 
 /* ------------------------------------------------------------------ */
 /* Bookings                                                            */
@@ -279,11 +279,14 @@ export async function saveMyServiceAreas(userId: string, links: ServiceAreaLink[
 
 interface ComplaintRow {
   id: string
+  ref_no?: number | null
   reporter_id: string
   booking_id: string | null
+  target_type?: ReportTarget | null
+  target_id?: string | null
   subject: string
   message: string
-  status: 'open' | 'resolved'
+  status: ReportStatus
   admin_note: string | null
   created_at: string
   resolved_at: string | null
@@ -292,8 +295,11 @@ interface ComplaintRow {
 export function mapComplaintRow(r: ComplaintRow): Complaint {
   return {
     id: r.id,
+    refNo: r.ref_no ?? null,
     reporterId: r.reporter_id,
     bookingId: r.booking_id,
+    targetType: r.target_type ?? null,
+    targetId: r.target_id ?? null,
     subject: r.subject,
     message: r.message,
     status: r.status,
@@ -307,7 +313,7 @@ export function mapComplaintRow(r: ComplaintRow): Complaint {
 export async function listComplaints(): Promise<Complaint[]> {
   const { data, error } = await (await requireSupabase())
     .from('complaints')
-    .select('id, reporter_id, booking_id, subject, message, status, admin_note, created_at, resolved_at')
+    .select('id, ref_no, reporter_id, booking_id, target_type, target_id, subject, message, status, admin_note, created_at, resolved_at')
     .order('created_at', { ascending: false })
     .limit(200)
   if (error) throw error
@@ -324,4 +330,11 @@ export async function submitComplaint(
     message: input.message.trim(),
     bookingId: input.bookingId || null,
   })
+}
+
+/** Report a published review to the moderators (signed-in users, rate-limited in the database). */
+export async function reportReview(reviewId: string, reason: string): Promise<void> {
+  breadcrumb('complaint', 'review reported')
+  const { error } = await (await requireSupabase()).rpc('report_review', { p_review: reviewId, p_reason: reason.trim() })
+  if (error) throw error
 }

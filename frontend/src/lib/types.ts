@@ -89,13 +89,20 @@ export interface Profile {
   phone: string | null
 }
 
+export type ReportStatus = 'open' | 'in_review' | 'resolved'
+export type ReportTarget = 'review' | 'user' | 'booking'
+
 export interface Complaint {
   id: string
+  /** Readable number shown as R-123 (null before the admin migration). */
+  refNo: number | null
   reporterId: string
   bookingId: string | null
+  targetType: ReportTarget | null
+  targetId: string | null
   subject: string
   message: string
-  status: 'open' | 'resolved'
+  status: ReportStatus
   adminNote: string | null
   createdAt: string
   resolvedAt: string | null
