@@ -382,3 +382,16 @@
 .contact-box { display: grid; gap: 6px; }
 .stack-sm > * + * { margin-top: 8px; }
 .rehire-item { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+
+/* ---------- Admin (prototype screen 10) */
+.category-row {
+  display: grid; gap: 8px 12px; align-items: end; padding: 12px; border: 1px solid var(--slate-200);
+  border-radius: var(--radius); background: #fff;
+  grid-template-columns: 36px minmax(0, 1fr);
+}
+.category-row .field { margin: 0; }
+@media (min-width: 900px) {
+  .category-row { grid-template-columns: 36px minmax(0, 2fr) minmax(0, 1.2fr) 80px auto auto; }
+}
+.danger-zone { border-color: #fecaca; }
+.danger-zone h2 { color: var(--danger); }

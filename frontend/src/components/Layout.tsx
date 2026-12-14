@@ -15,7 +15,7 @@ function useRoleLinks() {
   const { session, profile } = useAuth()
   if (!session) return { bookings: '/signin', profile: '/signin' }
   if (profile?.role === 'worker') return { bookings: '/worker/requests', profile: '/worker/requests#account' }
-  if (profile?.role === 'admin') return { bookings: '/admin/bookings', profile: '/admin/settings' }
+  if (profile?.role === 'admin') return { bookings: '/admin/bookings', profile: '/admin/categories' }
   return { bookings: '/dashboard', profile: '/dashboard#account' }
 }
 

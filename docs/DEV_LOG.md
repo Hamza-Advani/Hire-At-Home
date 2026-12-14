@@ -109,6 +109,13 @@ Source of truth: `docs/UIUX_Prototype.pdf` (v1.0, 10 pages). It replaces the ear
 42. **Household rating is shown to workers on each request** (`household_rating`), so they can judge a household before accepting. Households see their own rating on the dashboard.
 43. **Review tags follow the direction of the review.** Households pick from Punctual / Careful / Clean work / Friendly; workers pick from Clear instructions / Respectful / On time / Safe home. There are at most 4. `submit_review` rejects tags from the other list.
 
+44. **Admin tabs follow the prototype order:** Overview, Users, Workers, Bookings, Reviews, Reports, Categories and areas, Sample data, Activity log. `/admin/settings` still works for old links.
+45. **Every admin change is logged.**
+    - Worker flags go through `admin_set_worker_flags`, which logs each flag that changed.
+    - Category and area edits are plain table updates (RLS: admins only), and the `services_audit` / `areas_audit` triggers write the log row.
+    - Sample visibility and removal are RPCs that log.
+46. **Removing sample data deletes profiles, not sign-in records.** `admin_remove_sample_data` runs as the database and cannot reach Supabase Auth. Deleting the matching auth users needs the service key, so it stays in `backend/scripts/seed.ts --remove`, run by the project owner. The admin page says exactly this.
+
 ### Branch ownership
 
 | Branch | Owner |

@@ -1,14 +1,17 @@
 import { NavLink, Outlet } from 'react-router'
 import { usePageMeta } from '../../lib/seo'
 
+// Tab order from the prototype (screen 10).
 const NAV = [
-  { to: '/admin', label: 'Dashboard', end: true },
-  { to: '/admin/moderation', label: 'Reports' },
-  { to: '/admin/reviews', label: 'Reviews' },
+  { to: '/admin', label: 'Overview', end: true },
   { to: '/admin/users', label: 'Users' },
+  { to: '/admin/workers', label: 'Workers' },
   { to: '/admin/bookings', label: 'Bookings' },
+  { to: '/admin/reviews', label: 'Reviews' },
+  { to: '/admin/moderation', label: 'Reports' },
+  { to: '/admin/categories', label: 'Categories and areas' },
+  { to: '/admin/sample-data', label: 'Sample data' },
   { to: '/admin/activity', label: 'Activity log' },
-  { to: '/admin/settings', label: 'Settings' },
 ] as const
 
 /**

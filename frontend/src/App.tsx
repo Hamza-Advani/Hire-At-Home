@@ -20,6 +20,8 @@ const AdminUsers = lazy(() => import('./pages/admin/AdminUsers'))
 const AdminBookings = lazy(() => import('./pages/admin/AdminBookings'))
 const AdminActivity = lazy(() => import('./pages/admin/AdminActivity'))
 const AdminSettings = lazy(() => import('./pages/admin/AdminSettings'))
+const AdminWorkers = lazy(() => import('./pages/admin/AdminWorkers'))
+const AdminSampleData = lazy(() => import('./pages/admin/AdminSampleData'))
 const LegalPage = lazy(() => import('./pages/LegalPage'))
 const HelpPage = lazy(() => import('./pages/HelpPage'))
 const SignInPage = lazy(() => import('./pages/SignInPage'))
@@ -67,6 +69,10 @@ export default function App() {
                 <Route path="users" element={<AdminUsers />} />
                 <Route path="bookings" element={<AdminBookings />} />
                 <Route path="activity" element={<AdminActivity />} />
+                <Route path="workers" element={<AdminWorkers />} />
+                <Route path="categories" element={<AdminSettings />} />
+                <Route path="sample-data" element={<AdminSampleData />} />
+                {/* Older link: the page is now "Categories and areas". */}
                 <Route path="settings" element={<AdminSettings />} />
               </Route>
               <Route path="/help" element={<HelpPage />} />
