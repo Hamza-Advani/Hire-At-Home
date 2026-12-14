@@ -47,13 +47,15 @@ export const EMPTY_FILTERS: SearchFilters = {
 
 /** Read filters from URL search params, ignoring anything invalid. */
 export function filtersFromParams(params: URLSearchParams): SearchFilters {
+  const category = params.get('category') ?? params.get('service') ?? ''
   const zone = params.get('zone')
   const area = Number(params.get('area'))
   const rating = Number(params.get('rating'))
   return {
     zone: isZone(zone) ? zone : '',
     areaId: Number.isInteger(area) && area > 0 ? area : null,
-    serviceSlug: /^[a-z0-9-]{1,40}$/.test(params.get('service') ?? '') ? (params.get('service') as string) : '',
+    // ?category= is the prototype's name; ?service= keeps older links working.
+    serviceSlug: /^[a-z0-9-]{1,40}$/.test(category) ? category : '',
     availableOnly: params.get('available') === '1',
     minRating: [1, 2, 3, 4, 5].includes(rating) ? rating : 0,
     query: (params.get('q') ?? '').replace(/\s+/g, ' ').trim().slice(0, MAX_QUERY),
@@ -65,7 +67,7 @@ export function filtersToParams(f: SearchFilters): URLSearchParams {
   const p = new URLSearchParams()
   if (f.zone) p.set('zone', f.zone)
   if (f.areaId) p.set('area', String(f.areaId))
-  if (f.serviceSlug) p.set('service', f.serviceSlug)
+  if (f.serviceSlug) p.set('category', f.serviceSlug)
   if (f.availableOnly) p.set('available', '1')
   if (f.minRating) p.set('rating', String(f.minRating))
   if (f.query.trim()) p.set('q', f.query.trim())

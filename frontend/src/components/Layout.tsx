@@ -1,3 +1,4 @@
+import { CalendarDays, Home, Search, User } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, NavLink } from 'react-router'
 import { useAuth } from '../lib/auth'
@@ -5,41 +6,48 @@ import { useTestFixtures } from '../lib/env'
 
 interface Props {
   children: ReactNode
-  /** Header links that depend on the signed-in user (requests, admin, account). */
+  /** Log in / Sign up, or the signed-in person (AccountNav). */
   accountNav?: ReactNode
 }
 
-/** Account button shown in the header on phones, where the main nav is replaced by the tab bar. */
-function HeaderAccount() {
-  const { session } = useAuth()
-  return (
-    <Link className="header-account" to={session ? '/dashboard' : '/signin'}>
-      {session ? 'Account' : 'Sign in'}
-    </Link>
-  )
+/** Where "Bookings" and "Profile" lead for the signed-in role. */
+function useRoleLinks() {
+  const { session, profile } = useAuth()
+  if (!session) return { bookings: '/signin', profile: '/signin' }
+  if (profile?.role === 'worker') return { bookings: '/worker/requests', profile: '/worker/requests#account' }
+  if (profile?.role === 'admin') return { bookings: '/admin/bookings', profile: '/admin/settings' }
+  return { bookings: '/dashboard', profile: '/dashboard#account' }
 }
 
-/** Phone-only bottom tab bar (Design Guide, section 3). */
+/** Phone-only bottom tab bar (prototype: Home, Search, Bookings, Profile). */
 function TabBar() {
-  const { session } = useAuth()
+  const links = useRoleLinks()
   return (
     <nav className="tab-bar" aria-label="Quick">
       <ul>
         <li>
           <NavLink to="/" end>
+            <Home size={20} aria-hidden="true" />
             Home
           </NavLink>
         </li>
         <li>
-          <NavLink to="/search">Search</NavLink>
-        </li>
-        <li>
-          <NavLink to={session ? '/dashboard' : '/signin'} state={session ? undefined : { from: '/dashboard' }}>
-            Requests
+          <NavLink to="/search">
+            <Search size={20} aria-hidden="true" />
+            Search
           </NavLink>
         </li>
         <li>
-          <NavLink to={session ? '/dashboard#account' : '/signin'}>Profile</NavLink>
+          <NavLink to={links.bookings} end>
+            <CalendarDays size={20} aria-hidden="true" />
+            Bookings
+          </NavLink>
+        </li>
+        <li>
+          <Link to={links.profile}>
+            <User size={20} aria-hidden="true" />
+            Profile
+          </Link>
         </li>
       </ul>
     </nav>
@@ -60,17 +68,28 @@ export function Layout({ children, accountNav }: Props) {
       <header className="site-header">
         <div className="container">
           <Link to="/" className="brand" aria-label="HireAtHome home">
-            HireAt<span>Home</span>
+            <span className="brand-mark" aria-hidden="true">
+              <Home size={18} />
+            </span>
+            HireAtHome
           </Link>
           <nav id="site-nav" className="site-nav" aria-label="Main">
             <ul>
               <li>
                 <NavLink to="/search">Find workers</NavLink>
               </li>
-              {accountNav}
+              <li>
+                <Link to="/help#how-it-works">How it works</Link>
+              </li>
+              <li>
+                <Link to="/help#for-workers">For workers</Link>
+              </li>
+              <li>
+                <Link to="/help#safety">Safety</Link>
+              </li>
             </ul>
           </nav>
-          <HeaderAccount />
+          {accountNav}
         </div>
       </header>
       <main id="main" tabIndex={-1}>
@@ -83,10 +102,10 @@ export function Layout({ children, accountNav }: Props) {
               <Link to="/help#how-it-works">How it works</Link>
             </li>
             <li>
-              <Link to="/help#trust-and-safety">Trust and safety</Link>
+              <Link to="/help#for-workers">For workers</Link>
             </li>
             <li>
-              <Link to="/help">Help</Link>
+              <Link to="/help#safety">Safety</Link>
             </li>
             <li>
               <Link to="/complaints">Report a problem</Link>
@@ -99,8 +118,8 @@ export function Layout({ children, accountNav }: Props) {
             </li>
           </ul>
           <p>
-            HireAtHome serves Karachi. A CS-102 Web Technologies project by Muhammad Hamza (032) and Taha Khurram (020),
-            GU-Tech, Al-Ghazali University.
+            HireAtHome serves Karachi. A CS-102 Web Technologies project at GU-Tech (Ghazali University School of
+            Technology).
           </p>
         </div>
       </footer>

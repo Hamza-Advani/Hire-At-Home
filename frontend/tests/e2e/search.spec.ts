@@ -25,7 +25,7 @@ test.describe('search', () => {
     await openFilters(page)
 
     await page.getByLabel('Service').selectOption({ label: 'Cook' })
-    await expect(page).toHaveURL(/service=cook/)
+    await expect(page).toHaveURL(/category=cook/)
     await expect.poll(() => page.getByTestId('worker-card').count()).toBeLessThan(total)
     const services = await page.getByTestId('worker-service').allTextContents()
     expect(services.length).toBeGreaterThan(0)
@@ -73,17 +73,24 @@ test.describe('search', () => {
 
 test('quick search from home and the back button both drive the filters', async ({ page }) => {
   await page.goto('/')
-  await page.getByLabel('What work do you need?').fill('driver')
-  await page.getByLabel('Where?').selectOption('Korangi')
-  await page.getByRole('button', { name: 'Search workers' }).click()
-  await expect(page).toHaveURL(/q=driver/)
-  await expect(page.getByRole('searchbox', { name: 'Search' })).toHaveValue('driver')
-  await expect(page.getByRole('combobox', { name: 'Zone', exact: true, includeHidden: true })).toHaveValue('Korangi')
+  await page.getByLabel('What do you need?').fill('cook')
+  await page.getByRole('button', { name: 'Search', exact: true }).click()
+  await expect(page).toHaveURL(/category=cook/)
+  const service = page.getByRole('combobox', { name: 'Service', exact: true, includeHidden: true })
+  await expect(service).toHaveValue('cook')
 
   await page.getByTestId('worker-card').first().getByRole('heading').getByRole('link').click()
   await expect(page).toHaveURL(/\/workers\//)
   await page.goBack()
-  await expect(page.getByRole('combobox', { name: 'Zone', exact: true, includeHidden: true })).toHaveValue('Korangi')
+  await expect(service).toHaveValue('cook')
+})
+
+test('home area picker carries the area into search', async ({ page }) => {
+  await page.goto('/')
+  await page.getByLabel('Area', { exact: true }).selectOption({ label: 'Clifton' })
+  await page.getByRole('button', { name: 'Search', exact: true }).click()
+  await expect(page).toHaveURL(/area=6/)
+  await expect(page.getByRole('combobox', { name: 'Area', exact: true, includeHidden: true })).toHaveValue('6')
 })
 
 test('sorting by lowest price orders the results', async ({ page }) => {

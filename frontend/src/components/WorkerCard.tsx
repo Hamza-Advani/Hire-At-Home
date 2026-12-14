@@ -3,6 +3,7 @@ import type { AreaRef, ServiceRef, WorkerSummary } from '../lib/types'
 import { areaLabel } from '../lib/zones'
 import { StarRating } from './StarRating'
 import { SampleBadge } from './Status'
+import { initials } from '../lib/display'
 
 interface Props {
   worker: WorkerSummary
@@ -16,12 +17,6 @@ export function AvailabilityBadge({ available }: { available: boolean }) {
   ) : (
     <span className="pill pill-mist badge-unavailable">Not taking bookings</span>
   )
-}
-
-/** Two-letter initials for the avatar circle (no photos are stored). */
-export function initials(name: string): string {
-  const parts = name.trim().split(/s+/).filter(Boolean)
-  return ((parts[0]?.[0] ?? '?') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase()
 }
 
 /**

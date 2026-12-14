@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Navigate, useLocation, useNavigate } from 'react-router'
+import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { Alert } from '../components/Status'
 import { Turnstile } from '../components/Turnstile'
 import { useAuth } from '../lib/auth'
@@ -19,11 +19,14 @@ export default function SignInPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const next = (location.state as { from?: string } | null)?.from ?? '/dashboard'
+  // /signin?mode=signup&role=worker opens the sign-up variant with a role preselected.
+  const [params] = useSearchParams()
+  const signup = params.get('mode') === 'signup'
 
   const [step, setStep] = useState<'email' | 'code'>('email')
   const [email, setEmail] = useState('')
   const [fullName, setFullName] = useState('')
-  const [role, setRole] = useState<Role>('employer')
+  const [role, setRole] = useState<Role>(params.get('role') === 'worker' ? 'worker' : 'employer')
   const [code, setCode] = useState('')
   const [token, setToken] = useState<string | null>(null)
   const [resetKey, setResetKey] = useState(0)
@@ -79,7 +82,7 @@ export default function SignInPage() {
 
   return (
     <div className="page container narrow">
-      <h1>Sign in or create an account</h1>
+      <h1>{signup ? 'Create your account' : 'Sign in or create an account'}</h1>
       <p className="muted">We email you a 6-digit code. No password needed.</p>
       {message && <Alert kind="error">{message}</Alert>}
 
@@ -101,15 +104,17 @@ export default function SignInPage() {
             {errors.email && <span id="email-error" className="error">{errors.email}</span>}
           </div>
 
-          <fieldset>
-            <legend>New here? I want to</legend>
-            <label className="checkbox">
+          <fieldset className="role-choice">
+            <legend>{signup ? 'I am a' : 'New here? I am a'}</legend>
+            <label className={`role-tile${role === 'employer' ? ' selected' : ''}`}>
               <input type="radio" name="role" value="employer" checked={role === 'employer'} onChange={() => setRole('employer')} />
-              Hire workers (employer)
+              <strong>Household</strong>
+              <small>I want to hire help</small>
             </label>
-            <label className="checkbox">
+            <label className={`role-tile${role === 'worker' ? ' selected' : ''}`}>
               <input type="radio" name="role" value="worker" checked={role === 'worker'} onChange={() => setRole('worker')} />
-              Find work (worker)
+              <strong>Worker</strong>
+              <small>I want to find work</small>
             </label>
             <p className="hint small muted">Only used when your account is first created.</p>
           </fieldset>
