@@ -1,3 +1,4 @@
+import { X } from 'lucide-react'
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { Alert, EmptyState, Loading } from '../components/Status'
@@ -5,7 +6,10 @@ import { WorkerCard } from '../components/WorkerCard'
 import { ZONES, type Zone } from '../data/areas'
 import { listWorkers } from '../lib/api'
 import {
+  categoryPlural,
   EMPTY_FILTERS,
+  EXPERIENCE_OPTIONS,
+  RATING_OPTIONS,
   filtersFromParams,
   filtersToParams,
   filterWorkers,
@@ -15,6 +19,7 @@ import {
 } from '../lib/search'
 import { usePageMeta } from '../lib/seo'
 import { useAsync } from '../lib/useAsync'
+import { useFavourites } from '../lib/useFavourites'
 import { useReferenceData } from '../lib/useReferenceData'
 import { areasInZone } from '../lib/zones'
 
@@ -49,15 +54,43 @@ export default function SearchPage() {
   const [showMap, setShowMap] = useState(wideScreen)
   // Phones see results first; the filter panel opens from a button.
   const [filtersOpen, setFiltersOpen] = useState(false)
-  const activeFilters =
-    Number(!!filters.serviceSlug) + Number(!!filters.zone) + Number(!!filters.areaId) +
-    Number(filters.availableOnly) + Number(filters.minRating > 0)
+  const favourites = useFavourites()
 
   const results = useMemo(
     () => filterWorkers(workers.data ?? [], filters, areas, services),
     [workers.data, filters, areas, services],
   )
+  // Per-category counts for the checkboxes, with every other filter applied.
+  const categoryCounts = useMemo(() => {
+    const others = filterWorkers(workers.data ?? [], { ...filters, categories: [] }, areas, services)
+    const m = new Map<number, number>()
+    for (const w of others) if (w.serviceId) m.set(w.serviceId, (m.get(w.serviceId) ?? 0) + 1)
+    return m
+  }, [workers.data, filters, areas, services])
   const zoneAreas = areasInZone(areas, filters.zone)
+  const areaName = filters.areaId ? areas.find((a) => a.id === filters.areaId)?.name : undefined
+
+  // Removable chips, one per active filter (prototype screen 03).
+  const chips: Array<{ label: string; clear: Partial<SearchFilters> }> = [
+    ...filters.categories.map((slug) => ({
+      label: services.find((x) => x.slug === slug)?.name ?? slug,
+      clear: { categories: filters.categories.filter((c) => c !== slug) },
+    })),
+    ...(filters.zone ? [{ label: filters.zone, clear: { zone: '' as const, areaId: null } }] : []),
+    ...(areaName ? [{ label: areaName, clear: { areaId: null } }] : []),
+    ...(filters.minRating ? [{ label: `${filters.minRating.toFixed(1)}+ stars`, clear: { minRating: 0 } }] : []),
+    ...(filters.minExperience ? [{ label: `${filters.minExperience}+ yrs`, clear: { minExperience: 0 } }] : []),
+    ...(filters.monday ? [{ label: 'Monday', clear: { monday: false } }] : []),
+    ...(filters.weekends ? [{ label: 'Weekends', clear: { weekends: false } }] : []),
+    ...(filters.availableOnly ? [{ label: 'Available now', clear: { availableOnly: false } }] : []),
+  ]
+  const activeFilters = chips.length
+
+  const single = filters.categories.length === 1 ? services.find((x) => x.slug === filters.categories[0]) : undefined
+  const n = results.length
+  const what = single ? categoryPlural(single.name, n) : `worker${n === 1 ? '' : 's'}`
+  const where = areaName ?? filters.zone ?? ''
+  const countText = `${n} ${what} ${where ? `in ${where}` : 'found'}`
 
   function apply(next: SearchFilters) {
     const nextParams = filtersToParams(next)
@@ -119,17 +152,28 @@ export default function SearchPage() {
           onSubmit={(e) => e.preventDefault()}
           role="search"
         >
-          <div className="field">
-            <label htmlFor="f-service">Service</label>
-            <select id="f-service" value={filters.serviceSlug} onChange={(e) => update({ serviceSlug: e.target.value })}>
-              <option value="">Any service</option>
-              {services.map((s) => (
-                <option key={s.id} value={s.slug}>
+          <fieldset className="check-list">
+            <legend>Category</legend>
+            {services
+              .filter((s) => s.isActive !== false)
+              .map((s) => (
+                <label key={s.id}>
+                  <input
+                    type="checkbox"
+                    checked={filters.categories.includes(s.slug)}
+                    onChange={(e) =>
+                      update({
+                        categories: e.target.checked
+                          ? [...filters.categories, s.slug]
+                          : filters.categories.filter((c) => c !== s.slug),
+                      })
+                    }
+                  />
                   {s.name}
-                </option>
+                  <small aria-label={`${categoryCounts.get(s.id) ?? 0} workers`}>{categoryCounts.get(s.id) ?? 0}</small>
+                </label>
               ))}
-            </select>
-          </div>
+          </fieldset>
           <div className="field">
             <label htmlFor="f-zone">Zone</label>
             <select id="f-zone" value={filters.zone} onChange={(e) => update({ zone: e.target.value as Zone | '' })}>
@@ -156,29 +200,57 @@ export default function SearchPage() {
               ))}
             </select>
           </div>
-          <div className="field">
-            <label htmlFor="f-rating">Minimum rating</label>
-            <select
-              id="f-rating"
-              value={filters.minRating}
-              onChange={(e) => update({ minRating: Number(e.target.value) })}
-            >
-              <option value={0}>Any rating</option>
-              {[4, 3, 2, 1].map((r) => (
-                <option key={r} value={r}>
-                  {r}+ stars
-                </option>
+          <fieldset className="check-list">
+            <legend>Rating</legend>
+            <div className="seg">
+              {[0, ...RATING_OPTIONS].map((r) => (
+                <label key={r}>
+                  <input
+                    type="radio"
+                    name="rating"
+                    checked={filters.minRating === r}
+                    onChange={() => update({ minRating: r })}
+                  />
+                  {r ? `${r.toFixed(1)}+` : 'Any'}
+                </label>
               ))}
-            </select>
-          </div>
-          <label className="checkbox">
-            <input
-              type="checkbox"
-              checked={filters.availableOnly}
-              onChange={(e) => update({ availableOnly: e.target.checked })}
-            />
-            Available now only
-          </label>
+            </div>
+          </fieldset>
+          <fieldset className="check-list">
+            <legend>Experience</legend>
+            <div className="seg">
+              {[0, ...EXPERIENCE_OPTIONS].map((y) => (
+                <label key={y}>
+                  <input
+                    type="radio"
+                    name="experience"
+                    checked={filters.minExperience === y}
+                    onChange={() => update({ minExperience: y })}
+                  />
+                  {y ? `${y}+ yrs` : 'Any'}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset className="check-list">
+            <legend>Availability</legend>
+            <label>
+              <input type="checkbox" checked={filters.monday} onChange={(e) => update({ monday: e.target.checked })} />
+              Monday
+            </label>
+            <label>
+              <input type="checkbox" checked={filters.weekends} onChange={(e) => update({ weekends: e.target.checked })} />
+              Weekends
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={filters.availableOnly}
+                onChange={(e) => update({ availableOnly: e.target.checked })}
+              />
+              Available now only
+            </label>
+          </fieldset>
           <button type="button" className="btn btn-secondary btn-small" onClick={() => apply(EMPTY_FILTERS)}>
             Clear filters
           </button>
@@ -187,7 +259,7 @@ export default function SearchPage() {
         <section aria-labelledby="results-heading" className="search-results">
           <div className="results-bar">
             <h2 id="results-heading" aria-live="polite" data-testid="results-count">
-              {workers.loading ? 'Searching…' : `${results.length} worker${results.length === 1 ? '' : 's'} found`}
+              {workers.loading ? 'Searching…' : countText}
             </h2>
             <button
               type="button"
@@ -198,6 +270,20 @@ export default function SearchPage() {
               {showMap ? 'Hide map' : 'Show map'}
             </button>
           </div>
+
+          {chips.length > 0 && (
+            <ul className="filter-chips" aria-label="Active filters">
+              {chips.map((c) => (
+                <li key={c.label} className="filter-chip">
+                  {c.label}
+                  <button type="button" aria-label={`Remove filter: ${c.label}`} onClick={() => update(c.clear)}>
+                    <X size={14} aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {favourites.error && <Alert kind="error">{favourites.error}</Alert>}
 
           {workers.error && (
             <Alert kind="error">
@@ -224,7 +310,7 @@ export default function SearchPage() {
             <ul className="plain-list grid grid-2" data-testid="results-list">
               {results.map((w) => (
                 <li key={w.id}>
-                  <WorkerCard worker={w} areas={areas} services={services} />
+                  <WorkerCard worker={w} areas={areas} services={services} favourites={favourites} />
                 </li>
               ))}
             </ul>

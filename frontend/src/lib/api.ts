@@ -273,3 +273,17 @@ export async function getWorker(idOrSlug: string): Promise<WorkerDetail | null> 
     ratingBreakdown: stats.ratingBreakdown,
   }
 }
+
+/** Start times of a worker's accepted bookings (no names), for the profile calendar. */
+export async function getBusySlots(workerId: string, from: Date, days: number): Promise<string[]> {
+  const supabase = await getSupabase()
+  // Fixture workers have only past, completed sample bookings: nothing is busy.
+  if (!supabase) return []
+  const { data, error } = await supabase.rpc('worker_busy_slots', {
+    p_worker: workerId,
+    p_from: from.toISOString(),
+    p_days: days,
+  })
+  if (error) throw error
+  return ((data ?? []) as Array<{ starts_at: string }>).map((r) => r.starts_at)
+}

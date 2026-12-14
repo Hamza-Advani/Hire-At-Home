@@ -338,3 +338,13 @@ export async function reportReview(reviewId: string, reason: string): Promise<vo
   const { error } = await (await requireSupabase()).rpc('report_review', { p_review: reviewId, p_reason: reason.trim() })
   if (error) throw error
 }
+
+/* ------------------------------------------------------------------ */
+/* Reports                                                             */
+/* ------------------------------------------------------------------ */
+
+/** Report a worker profile to the admins (report_worker: once while open, 10/hour). */
+export async function reportWorker(workerId: string, reason: string): Promise<void> {
+  const { error } = await (await requireSupabase()).rpc('report_worker', { p_worker: workerId, p_reason: reason.trim() })
+  if (error) throw error
+}

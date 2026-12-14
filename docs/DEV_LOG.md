@@ -97,6 +97,11 @@ Source of truth: `docs/UIUX_Prototype.pdf` (v1.0, 10 pages). It replaces the ear
 33. **Inter is self-hosted** (`@fontsource-variable/inter`, OFL-1.1) so the CSP keeps `font-src 'self'` and no request goes to a font CDN. Icons come from `lucide-react` (ISC), tree-shaken per icon.
 34. **Prototype URLs, old links kept.** Search reads `?category=` (prototype) and still accepts `?service=`. Sign-up is `/signin?mode=signup`, with `&role=worker` preselecting Worker. `/worker/requests` is the worker's home; it shows the shared dashboard until `feat/ui-dashboards` lands.
 
+35. **Search filters as in the prototype.** Several categories can be ticked at once (`?category=maid,cook`). Rating offers 4.5+ and 4.0+. Experience offers 1+, 2+ and 5+ years. "Monday" means the worker has Monday hours; "Weekends" means Saturday or Sunday. Every active filter shows as a removable chip.
+36. **"Report", not "Report or block".** Report uses `report_worker` and reaches the admin Reports queue. Blocking needs a table, RLS and filtering in every list, which no migration provides yet, so no Block button is shown. A button that only hid the worker in one browser would claim more than it does. Listed as a gap in REPORT.md.
+37. **Every published review shows "Confirmed employer".** `submit_review` only accepts reviews for completed bookings, so each review's author is a household that actually booked the worker.
+38. **The month calendar uses Karachi dates** (`Asia/Karachi`) for today and for booked days, whatever the browser's time zone. Booked days come from `worker_busy_slots` (accepted bookings, times only). The calendar shows the current month and the next two.
+
 ### Branch ownership
 
 | Branch | Owner |
