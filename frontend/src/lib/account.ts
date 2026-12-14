@@ -68,6 +68,8 @@ export interface BookingRequest {
   areaId: number
   scheduledFor: string
   notes: string
+  /** 1 to 12; the server defaults to 4. */
+  durationHours?: number
 }
 
 export async function requestBooking(req: BookingRequest, captchaToken: string): Promise<string> {
@@ -78,6 +80,7 @@ export async function requestBooking(req: BookingRequest, captchaToken: string):
     areaId: req.areaId,
     scheduledFor: new Date(req.scheduledFor).toISOString(),
     notes: req.notes.trim() || null,
+    durationHours: req.durationHours,
   })
   return res.id
 }

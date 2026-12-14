@@ -20,7 +20,7 @@ export function MonthCalendar({ workerId, workDays }: { workerId: string; workDa
     () => getBusySlots(workerId, new Date(Date.UTC(year, month, 1, -5)), 32),
     [workerId, year, month],
   )
-  const booked = new Set((busy.data ?? []).map(karachiDateOf))
+  const booked = new Set((busy.data ?? []).map((b) => karachiDateOf(b.startsAt)))
   const weeks = monthGrid(year, month, workDays, booked, today)
   const title = new Date(Date.UTC(year, month, 1)).toLocaleDateString('en-GB', {
     month: 'long',

@@ -55,7 +55,16 @@ export async function signInAs(page: Page, user: MockUser): Promise<void> {
 export async function mockBackend(
   page: Page,
   me: MockUser | null,
-  { tables = {}, rpcs = {} }: { tables?: Record<string, unknown[] | (() => unknown[])>; rpcs?: Record<string, Handler> } = {},
+  {
+    tables = {},
+    rpcs = {},
+    functions = {},
+  }: {
+    tables?: Record<string, unknown[] | (() => unknown[])>
+    rpcs?: Record<string, Handler>
+    /** Edge Functions (POST /functions/v1/<name>); calls are recorded as "fn:<name>". */
+    functions?: Record<string, Handler>
+  } = {},
 ): Promise<RpcCall[]> {
   const calls: RpcCall[] = []
   const json = (route: Route, body: unknown, status = 200) =>
@@ -70,6 +79,19 @@ export async function mockBackend(
       if (path.endsWith('/logout')) return route.fulfill({ status: 204, body: '' })
       if (path.endsWith('/user') && me) return json(route, { id: me.id, email: me.email, aud: 'authenticated', role: 'authenticated' })
       return json(route, {})
+    }
+
+    const edge = path.match(/^\/functions\/v1\/([a-z-]+)$/)
+    if (edge) {
+      const args = (req.postDataJSON() as Record<string, unknown> | null) ?? {}
+      calls.push({ fn: `fn:${edge[1]}`, args })
+      const handler = functions[edge[1]]
+      if (!handler) return json(route, { error: 'Not mocked' }, 404)
+      try {
+        return json(route, handler(args))
+      } catch (err) {
+        return json(route, { error: (err as Error).message }, 400)
+      }
     }
 
     const rpc = path.match(/^\/rest\/v1\/rpc\/([a-z_]+)$/)

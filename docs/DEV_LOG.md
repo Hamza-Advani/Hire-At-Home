@@ -102,6 +102,9 @@ Source of truth: `docs/UIUX_Prototype.pdf` (v1.0, 10 pages). It replaces the ear
 37. **Every published review shows "Confirmed employer".** `submit_review` only accepts reviews for completed bookings, so each review's author is a household that actually booked the worker.
 38. **The month calendar uses Karachi dates** (`Asia/Karachi`) for today and for booked days, whatever the browser's time zone. Booked days come from `worker_busy_slots` (accepted bookings, times only). The calendar shows the current month and the next two.
 
+39. **Booking slots are generated, not typed.** Start times are hourly inside the worker's weekly windows, and only where the whole job fits. A slot is disabled (struck through) if it overlaps an accepted booking or starts within 2 hours. Durations are 2, 3, 4, 6 or 8 hours (the server accepts 1 to 12). `create_booking` still rejects overlaps on its own, so the UI check is only a convenience.
+40. **"Reminder the evening before" is not a notification.** The app has no SMS or email sender for reminders. The prototype's reminder will be an *Add to calendar* file (.ics) with an alarm the evening before, offered on accepted bookings in the dashboard PR. Nothing claims a message will be sent.
+
 ### Branch ownership
 
 | Branch | Owner |
