@@ -243,6 +243,15 @@ describe('booking status flow', () => {
     await expect(setStatus(EMP2, b, 'cancelled', false)).rejects.toThrow(/before it is accepted/)
   })
 
+  it('a different worker cannot accept or decline someone else’s request', async () => {
+    const b = await createBooking(EMP1, WRK1)
+    // WRK2 is not a party to the booking: RLS hides it, so the update cannot happen.
+    await expect(setStatus(WRK2, b, 'accepted', false)).rejects.toThrow()
+    await expect(setStatus(WRK2, b, 'declined', false)).rejects.toThrow()
+    const r = await db.query<{ status: string }>('select status from public.bookings where id = $1', [b])
+    expect(r.rows[0].status).toBe('requested')
+  })
+
   it('the employer can cancel a request before it is accepted', async () => {
     const b = await createBooking(EMP1, WRK2)
     await setStatus(EMP1, b, 'cancelled')

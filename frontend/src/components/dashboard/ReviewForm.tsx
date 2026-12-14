@@ -9,12 +9,17 @@ interface Props {
   bookingId: string
   /** Who is being reviewed, for the heading (e.g. "the worker"). */
   subject: string
+  /** Tags the reviewer may pick (WORKER_TAGS or HOUSEHOLD_TAGS); the server checks the direction. */
+  tagOptions: readonly string[]
   onDone: () => void
 }
 
+const MAX_TAGS = 4
+
 /** 1-5 star review with comment, sent through the Turnstile-protected Edge Function. */
-export function ReviewForm({ bookingId, subject, onDone }: Props) {
+export function ReviewForm({ bookingId, subject, tagOptions, onDone }: Props) {
   const [rating, setRating] = useState(0)
+  const [tags, setTags] = useState<string[]>([])
   const [comment, setComment] = useState('')
   const [token, setToken] = useState<string | null>(null)
   const [resetKey, setResetKey] = useState(0)
@@ -31,7 +36,7 @@ export function ReviewForm({ bookingId, subject, onDone }: Props) {
     if (hasErrors(errs)) return
     setBusy(true)
     try {
-      await submitReview({ bookingId, rating, comment }, token!)
+      await submitReview({ bookingId, rating, comment, tags }, token!)
       onDone()
     } catch (err) {
       setMessage(friendlyError(err))
@@ -62,6 +67,22 @@ export function ReviewForm({ bookingId, subject, onDone }: Props) {
             {errors.rating}
           </span>
         )}
+      </fieldset>
+      <fieldset className="check-list">
+        <legend>What stood out? (optional)</legend>
+        <div className="seg">
+          {tagOptions.map((t) => (
+            <label key={t}>
+              <input
+                type="checkbox"
+                checked={tags.includes(t)}
+                disabled={!tags.includes(t) && tags.length >= MAX_TAGS}
+                onChange={(e) => setTags(e.target.checked ? [...tags, t] : tags.filter((x) => x !== t))}
+              />
+              {t}
+            </label>
+          ))}
+        </div>
       </fieldset>
       <div className="field">
         <label htmlFor={`${idBase}-comment`}>Comment (optional)</label>

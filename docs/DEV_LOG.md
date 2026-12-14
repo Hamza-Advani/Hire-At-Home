@@ -105,6 +105,10 @@ Source of truth: `docs/UIUX_Prototype.pdf` (v1.0, 10 pages). It replaces the ear
 39. **Booking slots are generated, not typed.** Start times are hourly inside the worker's weekly windows, and only where the whole job fits. A slot is disabled (struck through) if it overlaps an accepted booking or starts within 2 hours. Durations are 2, 3, 4, 6 or 8 hours (the server accepts 1 to 12). `create_booking` still rejects overlaps on its own, so the UI check is only a convenience.
 40. **"Reminder the evening before" is not a notification.** The app has no SMS or email sender for reminders. The prototype's reminder will be an *Add to calendar* file (.ics) with an alarm the evening before, offered on accepted bookings in the dashboard PR. Nothing claims a message will be sent.
 
+41. **Workers do not get the household's phone.** `booking_contact_phone` returns only the worker's number to the booking's household while it is accepted (and the brief says to keep it unchanged). The worker's next-job card therefore says the household will contact them. Nothing pretends otherwise.
+42. **Household rating is shown to workers on each request** (`household_rating`), so they can judge a household before accepting. Households see their own rating on the dashboard.
+43. **Review tags follow the direction of the review.** Households pick from Punctual / Careful / Clean work / Friendly; workers pick from Clear instructions / Respectful / On time / Safe home. There are at most 4. `submit_review` rejects tags from the other list.
+
 ### Branch ownership
 
 | Branch | Owner |
