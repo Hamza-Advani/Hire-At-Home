@@ -27,7 +27,7 @@ test.describe('booking request', () => {
 
   test('is reachable from the worker profile', async ({ page }) => {
     await page.goto(`/workers/${SAMPLE_COOK}`)
-    await page.getByRole('link', { name: 'Request a booking' }).click()
+    await page.getByRole('link', { name: 'Send booking request' }).click()
     await expect(page).toHaveURL(new RegExp(`/book/${SAMPLE_COOK}$`))
   })
 

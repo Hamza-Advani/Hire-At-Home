@@ -55,7 +55,7 @@ export default function HomePage() {
     const match = services.find((s) => s.name.toLowerCase() === q.toLowerCase() || s.slug === q.toLowerCase())
     const params = filtersToParams({
       ...EMPTY_FILTERS,
-      serviceSlug: match?.slug ?? '',
+      categories: match ? [match.slug] : [],
       query: match ? '' : q,
       areaId: areaId ? Number(areaId) : null,
     })

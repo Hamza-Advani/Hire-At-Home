@@ -196,3 +196,86 @@
 .role-tile strong { color: var(--primary); }
 .role-tile small { color: var(--slate-600); }
 .btn-icon { padding: 0; width: 36px; min-height: 36px; }
+
+/* ---------- Search (prototype screen 03) */
+.day-chips { display: inline-flex; gap: 3px; }
+.day-chips span {
+  display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px;
+  border-radius: 5px; font-size: 0.6875rem; font-weight: 600; background: var(--slate-100); color: var(--slate-500);
+}
+.day-chips span.on { background: var(--teal-100); color: var(--chip-accepted-fg); }
+.heart {
+  margin-left: auto; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--slate-200); background: #fff;
+  color: var(--slate-500); cursor: pointer;
+}
+.heart:hover { color: #e11d48; border-color: #fecdd3; }
+.heart.saved { color: #e11d48; background: #fff1f2; border-color: #fecdd3; }
+.rating-inline { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8125rem; }
+.filter-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; }
+.filter-chip {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 6px 0 12px;
+  border-radius: var(--radius-pill); background: var(--teal-50); border: 1px solid var(--teal-100);
+  color: var(--chip-accepted-fg); font-weight: 500; font-size: 0.8125rem;
+}
+.filter-chip button {
+  display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px;
+  border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer;
+}
+.filter-chip button:hover { background: var(--teal-100); }
+.check-list { display: grid; gap: 2px; border: 0; padding: 0; margin: 0 0 14px; }
+.check-list legend { font-weight: 600; margin-bottom: 6px; padding: 0; }
+.check-list label { display: flex; align-items: center; gap: 8px; min-height: 32px; cursor: pointer; }
+.check-list label small { margin-left: auto; color: var(--slate-500); }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg label {
+  position: relative; display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px;
+  border: 1px solid var(--slate-200); border-radius: var(--radius-pill); background: #fff; cursor: pointer; font-weight: 500;
+}
+.seg input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.seg label:has(input:checked) { border-color: var(--primary); background: var(--teal-50); color: var(--primary-dark); }
+.seg label:has(input:focus-visible) { box-shadow: var(--focus-ring); }
+
+/* ---------- Worker profile (prototype screen 04) */
+.profile-p { display: grid; gap: 20px; }
+@media (min-width: 1024px) { .profile-p { grid-template-columns: minmax(0, 1fr) 340px; align-items: start; } }
+.profile-p > * { min-width: 0; }
+.profile-header { display: flex; gap: 16px; align-items: flex-start; padding: 20px; }
+.profile-header h1 { font-size: 1.5rem; margin: 0 0 2px; }
+.profile-stats { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; font-size: 0.8125rem; color: var(--slate-600); }
+.profile-stats b { color: var(--ink); }
+.skill-chips { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0; }
+.skill-chips li { padding: 4px 10px; border-radius: var(--radius-pill); background: var(--slate-100); font-weight: 500; font-size: 0.8125rem; }
+.detail-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; margin: 0; }
+.detail-list dt { font-size: 0.75rem; color: var(--slate-500); }
+.detail-list dd { margin: 0; font-weight: 600; }
+.book-panel { padding: 20px; display: grid; gap: 12px; }
+@media (min-width: 1024px) { .book-panel { position: sticky; top: 80px; } }
+.book-panel .rate { font-size: 1.375rem; font-weight: 700; }
+.book-panel .btn { width: 100%; }
+.month-cal table { width: 100%; border-collapse: separate; border-spacing: 3px; table-layout: fixed; }
+.month-cal th { font-size: 0.6875rem; color: var(--slate-500); font-weight: 600; padding: 2px; text-align: center; }
+.month-cal td { text-align: center; height: 34px; border-radius: 7px; font-size: 0.8125rem; font-weight: 500; padding: 0; }
+.month-cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.cal-free { background: var(--teal-50); color: var(--chip-accepted-fg); }
+.cal-booked { background: var(--chip-pending-bg); color: var(--chip-pending-fg); text-decoration: line-through; }
+.cal-off { background: var(--slate-100); color: var(--slate-500); }
+.cal-past { color: var(--slate-300); }
+.cal-legend { display: flex; gap: 8px; margin: 8px 0 0; }
+.cal-legend span { padding: 2px 8px; border-radius: 6px; text-decoration: none; }
+.rating-bars { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.rating-bars li { display: grid; grid-template-columns: 28px 1fr 28px; gap: 8px; align-items: center; font-size: 0.8125rem; }
+.rating-bars .bar { height: 8px; border-radius: 4px; background: var(--slate-100); overflow: hidden; }
+.rating-bars .bar span { display: block; height: 100%; background: var(--rating); }
+.rating-summary { display: grid; gap: 16px; }
+@media (min-width: 640px) { .rating-summary { grid-template-columns: 160px 1fr; align-items: center; } }
+.rating-big { font-size: 2.5rem; font-weight: 700; line-height: 1; }
+.tag-counts { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 12px 0 0; }
+.tag-counts li { padding: 4px 10px; border-radius: var(--radius-pill); background: var(--teal-50); color: var(--chip-accepted-fg); font-weight: 600; font-size: 0.8125rem; }
+.review-item { padding: 16px; display: grid; gap: 6px; }
+.review-item header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.review-item .tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.review-item .tags span { font-size: 0.75rem; padding: 2px 8px; border-radius: var(--radius-pill); background: var(--slate-100); }
+.report-box { display: grid; gap: 8px; }
+.panel-pad { padding: 20px; }
+.gap-top { margin-top: 16px; }
