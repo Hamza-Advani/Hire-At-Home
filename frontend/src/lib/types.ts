@@ -18,6 +18,9 @@ export interface ServiceRef {
   name: string
   slug: string
   description?: string | null
+  iconKey?: string
+  isActive?: boolean
+  sortOrder?: number
 }
 
 export interface ServiceAreaLink {
@@ -39,7 +42,27 @@ export interface WorkerSummary {
   isSample: boolean
   /** Extra (area, service) pairs the worker covers besides their main area. */
   serviceAreas: ServiceAreaLink[]
+  /** URL slug, e.g. "rubina-b" for /workers/rubina-b. */
+  slug: string
+  experienceYears: number
+  employmentType: EmploymentType
+  skills: string[]
+  languages: string[]
+  /** Free text such as "Morning (8 AM – 1 PM)". */
+  shift: string | null
+  /** Set by an admin after checking the number; never self-declared. */
+  phoneVerified: boolean
+  /** Distinct households with a completed booking (computed, never typed in). */
+  employersConfirmed: number
+  /** Days with at least one availability window, 0 = Sunday ... 6 = Saturday. */
+  availableDays: number[]
 }
+
+export type EmploymentType = 'part_time' | 'full_time'
+
+export const WORKER_TAGS = ['Punctual', 'Careful', 'Clean work', 'Friendly'] as const
+export const HOUSEHOLD_TAGS = ['Clear instructions', 'Respectful', 'On time', 'Safe home'] as const
+export type ReviewTag = (typeof WORKER_TAGS)[number] | (typeof HOUSEHOLD_TAGS)[number]
 
 export interface AvailabilityWindow {
   id?: string
@@ -60,11 +83,17 @@ export interface Review {
   comment: string | null
   createdAt: string
   isSample: boolean
+  tags: string[]
 }
 
 export interface WorkerDetail extends WorkerSummary {
   availability: AvailabilityWindow[]
   reviews: Review[]
+  jobsDone: number
+  /** e.g. { Punctual: 14, Careful: 11 } */
+  tagCounts: Record<string, number>
+  /** Number of published reviews per star, 1 to 5. */
+  ratingBreakdown: Record<1 | 2 | 3 | 4 | 5, number>
 }
 
 export interface Booking {

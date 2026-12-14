@@ -24,26 +24,36 @@ async function fixtures() {
 }
 
 async function fixtureWorkers(): Promise<WorkerSummary[]> {
-  const { SAMPLE_REVIEWS, SAMPLE_WORKERS } = await fixtures()
+  const { SAMPLE_REVIEWS, SAMPLE_WORKERS, SAMPLE_BOOKINGS } = await fixtures()
   return SAMPLE_WORKERS.map((w) => {
-    const { avg, count } = summarizeRatings(
-      SAMPLE_REVIEWS.filter((r) => r.revieweeId === w.id).map((r) => r.rating),
-    )
+    const received = SAMPLE_REVIEWS.filter((r) => r.revieweeId === w.id)
+    const { avg, count } = summarizeRatings(received.map((r) => r.rating))
+    const { email: _email, phone: _phone, availability, ...rest } = w
     return {
-      id: w.id,
-      fullName: w.fullName,
-      headline: w.headline,
-      bio: w.bio,
-      serviceId: w.serviceId,
-      areaId: w.areaId,
-      hourlyRate: w.hourlyRate,
-      isAvailable: w.isAvailable,
+      ...rest,
       isSample: true,
-      serviceAreas: w.serviceAreas,
       ratingAvg: avg,
       ratingCount: count,
+      employersConfirmed: new Set(SAMPLE_BOOKINGS.filter((b) => b.workerId === w.id).map((b) => b.employerId)).size,
+      availableDays: daysOf(availability),
     }
   })
+}
+
+/** Distinct days (0 = Sunday) that have at least one availability window. */
+export function daysOf(windows: ReadonlyArray<{ day: number }>): number[] {
+  return [...new Set(windows.map((w) => w.day))].sort((a, b) => a - b)
+}
+
+/** Tag counts and the 1 to 5 star breakdown for a set of reviews. */
+export function reviewStats(reviews: ReadonlyArray<Pick<Review, 'rating' | 'tags'>>) {
+  const tagCounts: Record<string, number> = {}
+  const ratingBreakdown = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } as WorkerDetail['ratingBreakdown']
+  for (const r of reviews) {
+    for (const t of r.tags) tagCounts[t] = (tagCounts[t] ?? 0) + 1
+    if (r.rating >= 1 && r.rating <= 5) ratingBreakdown[r.rating as 1 | 2 | 3 | 4 | 5]++
+  }
+  return { tagCounts, ratingBreakdown }
 }
 
 /* ------------------------------------------------------------------ */
@@ -63,13 +73,23 @@ interface WorkerRow {
   area_id: number | null
   profile: { full_name: string | null } | null
   service_areas: Array<{ area_id: number; service_id: number }> | null
+  // Prototype fields (20261214000100); optional so older rows still map.
+  slug?: string | null
+  experience_years?: number | null
+  employment_type?: string | null
+  skills?: string[] | null
+  languages?: string[] | null
+  shift?: string | null
+  phone_verified?: boolean | null
+  availability?: Array<{ day: number }> | null
 }
 
 const WORKER_SELECT =
   'id, headline, bio, hourly_rate, is_available, rating_avg, rating_count, is_sample, service_id, area_id, ' +
-  'profile:profiles(full_name), service_areas(area_id, service_id)'
+  'slug, experience_years, employment_type, skills, languages, shift, phone_verified, ' +
+  'profile:profiles(full_name), service_areas(area_id, service_id), availability(day)'
 
-export function mapWorkerRow(row: WorkerRow): WorkerSummary {
+export function mapWorkerRow(row: WorkerRow, employersConfirmed = 0): WorkerSummary {
   return {
     id: row.id,
     fullName: row.profile?.full_name?.trim() || 'HireAtHome worker',
@@ -83,6 +103,15 @@ export function mapWorkerRow(row: WorkerRow): WorkerSummary {
     ratingCount: row.rating_count ?? 0,
     isSample: !!row.is_sample,
     serviceAreas: (row.service_areas ?? []).map((s) => ({ areaId: s.area_id, serviceId: s.service_id })),
+    slug: row.slug ?? row.id,
+    experienceYears: row.experience_years ?? 0,
+    employmentType: row.employment_type === 'full_time' ? 'full_time' : 'part_time',
+    skills: row.skills ?? [],
+    languages: row.languages ?? [],
+    shift: row.shift ?? null,
+    phoneVerified: !!row.phone_verified,
+    employersConfirmed,
+    availableDays: daysOf(row.availability ?? []),
   }
 }
 
@@ -95,7 +124,10 @@ interface ReviewRow {
   comment: string | null
   created_at: string
   is_sample: boolean | null
-  reviewer: { full_name: string | null } | null
+  tags?: string[] | null
+  /** From public_reviews(): "Sana A." */
+  reviewer_short_name?: string | null
+  reviewer?: { full_name: string | null } | null
 }
 
 export function mapReviewRow(row: ReviewRow): Review {
@@ -104,12 +136,21 @@ export function mapReviewRow(row: ReviewRow): Review {
     bookingId: row.booking_id,
     reviewerId: row.reviewer_id,
     revieweeId: row.reviewee_id,
-    reviewerName: row.reviewer?.full_name ?? null,
+    reviewerName: row.reviewer_short_name ?? row.reviewer?.full_name ?? null,
     rating: row.rating,
     comment: row.comment,
     createdAt: row.created_at,
     isSample: !!row.is_sample,
+    tags: row.tags ?? [],
   }
+}
+
+interface TrustRow {
+  worker_id: string
+  employers_confirmed: number
+  jobs_done: number
+  tag_counts: Record<string, number> | null
+  rating_breakdown: Record<string, number> | null
 }
 
 const hhmm = (t: string) => t.slice(0, 5)
@@ -129,9 +170,20 @@ export async function listAreas(): Promise<AreaRef[]> {
 export async function listServices(): Promise<ServiceRef[]> {
   const supabase = await getSupabase()
   if (!supabase) return SERVICES
-  const { data, error } = await supabase.from('services').select('id, name, slug, description').order('id')
+  const { data, error } = await supabase
+    .from('services')
+    .select('id, name, slug, description, icon_key, is_active, sort_order')
+    .order('sort_order')
   if (error) throw error
-  return (data ?? []) as ServiceRef[]
+  return (data ?? []).map((s) => ({
+    id: s.id,
+    name: s.name,
+    slug: s.slug,
+    description: s.description,
+    iconKey: s.icon_key,
+    isActive: s.is_active,
+    sortOrder: s.sort_order,
+  }))
 }
 
 /**
@@ -149,36 +201,53 @@ export async function listWorkers(): Promise<WorkerSummary[]> {
     .order('rating_avg', { ascending: false })
     .limit(MAX_WORKERS)
   if (error) throw error
-  return ((data ?? []) as unknown as WorkerRow[]).map(mapWorkerRow)
+  // Trust counts come from a separate function; a failure there only hides the badge.
+  const trust = await supabase.rpc('worker_trust')
+  const confirmed = new Map<string, number>()
+  for (const t of (trust.data ?? []) as TrustRow[]) confirmed.set(t.worker_id, t.employers_confirmed)
+  return ((data ?? []) as unknown as WorkerRow[]).map((row) => mapWorkerRow(row, confirmed.get(row.id) ?? 0))
 }
 
-export async function getWorker(id: string): Promise<WorkerDetail | null> {
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return null
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/
+
+/** A worker by id or by slug ("rubina-b"). */
+export async function getWorker(idOrSlug: string): Promise<WorkerDetail | null> {
+  const byId = UUID_RE.test(idOrSlug)
+  if (!byId && (!SLUG_RE.test(idOrSlug) || idOrSlug.length > 60)) return null
   const supabase = await getSupabase()
 
   if (!supabase) {
-    const { SAMPLE_REVIEWS, SAMPLE_WORKERS } = await fixtures()
-    const worker = (await fixtureWorkers()).find((w) => w.id === id)
-    const sample = SAMPLE_WORKERS.find((w) => w.id === id)
+    const { SAMPLE_REVIEWS, SAMPLE_WORKERS, SAMPLE_BOOKINGS } = await fixtures()
+    const worker = (await fixtureWorkers()).find((w) => (byId ? w.id === idOrSlug : w.slug === idOrSlug))
+    const sample = SAMPLE_WORKERS.find((w) => w.id === worker?.id)
     if (!worker || !sample) return null
+    const reviews = SAMPLE_REVIEWS.filter((r) => r.revieweeId === worker.id).sort((a, b) =>
+      b.createdAt.localeCompare(a.createdAt),
+    )
     return {
       ...worker,
       availability: sample.availability,
-      reviews: SAMPLE_REVIEWS.filter((r) => r.revieweeId === id).sort((a, b) =>
-        b.createdAt.localeCompare(a.createdAt),
-      ),
+      reviews,
+      jobsDone: SAMPLE_BOOKINGS.filter((b) => b.workerId === worker.id).length,
+      ...reviewStats(reviews),
     }
   }
 
-  const [workerRes, availRes, reviewRes] = await Promise.all([
-    supabase.from('worker_profiles').select(WORKER_SELECT).eq('id', id).maybeSingle(),
+  const found = await supabase
+    .from('worker_profiles')
+    .select(WORKER_SELECT)
+    .eq(byId ? 'id' : 'slug', idOrSlug)
+    .maybeSingle()
+  if (found.error) throw found.error
+  if (!found.data) return null
+  const id = (found.data as unknown as WorkerRow).id
+
+  const [workerRes, availRes, reviewRes, trustRes] = await Promise.all([
+    Promise.resolve(found),
     supabase.from('availability').select('id, day, start_time, end_time').eq('worker_id', id).order('day'),
-    supabase
-      .from('reviews')
-      .select('id, booking_id, reviewer_id, reviewee_id, rating, comment, created_at, is_sample, reviewer:profiles!reviewer_id(full_name)')
-      .eq('reviewee_id', id)
-      .order('created_at', { ascending: false })
-      .limit(50),
+    supabase.rpc('public_reviews', { p_reviewee: id, p_limit: 50 }),
+    supabase.rpc('worker_trust', { p_worker: id }),
   ])
   if (workerRes.error) throw workerRes.error
   if (!workerRes.data) return null
@@ -192,9 +261,15 @@ export async function getWorker(id: string): Promise<WorkerDetail | null> {
     endTime: hhmm(a.end_time as string),
   }))
 
+  const trust = ((trustRes.data ?? []) as TrustRow[])[0]
+  const reviews = ((reviewRes.data ?? []) as unknown as ReviewRow[]).map(mapReviewRow)
+  const stats = reviewStats(reviews)
   return {
-    ...mapWorkerRow(workerRes.data as unknown as WorkerRow),
+    ...mapWorkerRow(workerRes.data as unknown as WorkerRow, trust?.employers_confirmed ?? 0),
     availability,
-    reviews: ((reviewRes.data ?? []) as unknown as ReviewRow[]).map(mapReviewRow),
+    reviews,
+    jobsDone: trust?.jobs_done ?? 0,
+    tagCounts: trust?.tag_counts ?? stats.tagCounts,
+    ratingBreakdown: stats.ratingBreakdown,
   }
 }

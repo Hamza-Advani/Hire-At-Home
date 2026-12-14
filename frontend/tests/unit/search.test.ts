@@ -15,6 +15,15 @@ const base: Omit<WorkerSummary, 'id' | 'fullName'> = {
   ratingCount: 3,
   isSample: true,
   serviceAreas: [],
+  slug: 'w',
+  experienceYears: 2,
+  employmentType: 'part_time',
+  skills: [],
+  languages: [],
+  shift: null,
+  phoneVerified: false,
+  employersConfirmed: 0,
+  availableDays: [1, 2, 3],
 }
 const workers: WorkerSummary[] = [
   { ...base, id: 'a', fullName: 'Cook Clifton' },

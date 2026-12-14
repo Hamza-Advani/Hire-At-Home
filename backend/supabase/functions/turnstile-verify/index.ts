@@ -120,6 +120,7 @@ async function handleBooking(userId: string, p: Record<string, unknown>, admin: 
     p_area_id: v.int(p.areaId, 'Area', 1, 100000),
     p_scheduled_for: v.isoDate(p.scheduledFor, 'Date and time'),
     p_notes: v.optionalStr(p.notes, 'Notes', 500),
+    p_duration_hours: v.durationHours(p.durationHours),
   })
   if (error) throw fromDbError(error)
   return { ok: true, id: data as string }
@@ -131,6 +132,7 @@ async function handleReview(userId: string, p: Record<string, unknown>, admin: S
     p_booking: v.uuid(p.bookingId, 'Booking'),
     p_rating: v.int(p.rating, 'Rating', 1, 5),
     p_comment: v.optionalStr(p.comment, 'Comment', 1000),
+    p_tags: v.tags(p.tags),
   })
   if (error) throw fromDbError(error)
   return { ok: true, id: data as string }

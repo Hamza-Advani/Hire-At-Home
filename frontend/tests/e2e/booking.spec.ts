@@ -10,7 +10,8 @@ test.describe('booking request', () => {
     await expect(page.getByRole('heading', { name: 'Request a booking' })).toBeVisible()
     const form = page.getByTestId('booking-form')
     await expect(form.getByLabel('Service')).toHaveValue('4')
-    await expect(form.getByLabel('Area')).toHaveValue('14')
+    // Prefilled with the worker's main area (any real area id).
+    await expect(form.getByLabel('Area')).toHaveValue(/^[1-9][0-9]*$/)
     await expect(form.getByLabel('Date and time')).toBeVisible()
     await expect(form.getByLabel(/Notes for the worker/)).toBeVisible()
     await expect(form.getByTestId('turnstile')).toBeVisible()

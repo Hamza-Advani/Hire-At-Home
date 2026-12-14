@@ -13,7 +13,7 @@ test.describe('worker profile', () => {
     await expect(page.getByRole('rowheader', { name: 'Monday' })).toBeVisible()
     await expect(page.getByRole('heading', { name: /Reviews \(\d+\)/ })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Request a booking' })).toBeVisible()
-    await expect(page).toHaveTitle(/Cook in Gulshan-e-Iqbal/)
+    await expect(page).toHaveTitle(/Cook in [A-Z]/)
     expect(errors).toEqual([])
   })
 

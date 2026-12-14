@@ -7,6 +7,8 @@ import { SERVICES } from '../../frontend/src/data/services'
 const migrationsDir = join(process.cwd(), 'supabase', 'migrations')
 const refFile = readdirSync(migrationsDir).find((f) => f.endsWith('_reference_data.sql'))!
 const sql = readFileSync(join(migrationsDir, refFile), 'utf8')
+// Categories were renamed and extended in the prototype data-model migration.
+const categoriesSql = readFileSync(join(migrationsDir, '20261214000100_prototype_data_model.sql'), 'utf8')
 
 describe('reference data stays in sync with the SQL seed', () => {
   it('every area in src/data/areas.ts is seeded with the same zone', () => {
@@ -16,8 +18,12 @@ describe('reference data stays in sync with the SQL seed', () => {
     }
   })
 
-  it('every service is seeded', () => {
-    for (const s of SERVICES) expect(sql).toContain(`'${s.name}', '${s.slug}'`)
+  it('every category is seeded with the same id, name, slug and icon', () => {
+    for (const s of SERVICES) {
+      // e.g. (7,  'Gardener',      'gardener',      'Lawns, ...',      'leaf', 7)
+      const row = new RegExp(`\\(${s.id},\\s+'${s.name}',\\s+'${s.slug}',\\s+'[^']+',\\s+'${s.iconKey}',\\s+${s.sortOrder}\\)`)
+      expect(categoriesSql, s.name).toMatch(row)
+    }
   })
 
   it('has unique area ids and names, all in known zones', () => {
