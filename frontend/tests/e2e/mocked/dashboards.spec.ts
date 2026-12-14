@@ -58,7 +58,7 @@ test('household dashboard: tabs, masked contact, unlocked call and calendar, tag
   })
   await page.goto('/dashboard')
 
-  await expect(page.getByTestId('dashboard-stats')).toContainText('Pending requests')
+  await expect(page.getByTestId('dashboard-stats')).toContainText('Pending')
   await expect(page.getByTestId('my-household-rating')).toContainText('4.5★ (2 reviews)')
   const rows = page.getByTestId('booking-row')
   await expect(rows).toHaveCount(3)
@@ -100,7 +100,7 @@ test('household dashboard: tabs, masked contact, unlocked call and calendar, tag
   }
   expect(sent.action).toBe('review')
   expect(sent.payload).toMatchObject({ rating: 5, tags: ['Punctual', 'Clean work'], bookingId: BOOKINGS[2].id })
-  await expect(page.getByRole('heading', { name: 'Who sees phone numbers' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Contact visibility' })).toBeVisible()
   expect(errors).toEqual([])
 })
 

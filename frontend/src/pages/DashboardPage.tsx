@@ -13,7 +13,7 @@ import {
   listMyBookings,
   listMyReviewedBookingIds,
 } from '../lib/account'
-import { listWorkers } from '../lib/api'
+import { getWorker, listWorkers } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { formatTime, groupByDay } from '../lib/availability'
 import { MASKED_PHONE } from '../lib/calendar'
@@ -227,7 +227,7 @@ function ContactLegend() {
   return (
     <section className="card panel-pad" aria-labelledby="legend-heading">
       <h2 id="legend-heading" className="panel-title">
-        <Lock size={16} aria-hidden="true" /> Who sees phone numbers
+        <Lock size={16} aria-hidden="true" /> Contact visibility
       </h2>
       <ul className="legend-list">
         <li>
@@ -254,18 +254,16 @@ function HouseholdDashboard({ profile }: { profile: Profile }) {
   const history = useAsync(() => listHiringHistory(profile.id), [profile.id])
   const myRating = useAsync(() => getHouseholdRating(profile.id), [profile.id])
   const { services } = useReferenceData()
-  const [now] = useState(() => Date.now())
 
   const all = bookings.data?.bookings ?? []
   const saved = (workers.data ?? []).filter((w) => favourites.has(w.id))
-  const toReview = all.filter((b) => b.status === 'completed' && !bookings.data?.reviewed.has(b.id)).length
 
   return (
     <div className="dash-layout">
       <Sidebar
         items={[
           { href: '#overview', label: 'Overview', icon: <LayoutGrid size={16} aria-hidden="true" /> },
-          { href: '#bookings', label: 'Bookings', icon: <CalendarDays size={16} aria-hidden="true" /> },
+          { href: '#bookings', label: 'My bookings', icon: <CalendarDays size={16} aria-hidden="true" /> },
           { href: '#favourites', label: 'Favourites', icon: <Heart size={16} aria-hidden="true" /> },
           { href: '#account', label: 'Account', icon: <User size={16} aria-hidden="true" /> },
           { href: '/search', label: 'Find workers', icon: <Search size={16} aria-hidden="true" /> },
@@ -276,13 +274,10 @@ function HouseholdDashboard({ profile }: { profile: Profile }) {
           {bookings.data && (
             <StatTiles
               items={[
-                {
-                  label: 'Upcoming',
-                  value: all.filter((b) => b.status === 'accepted' && Date.parse(b.scheduledFor ?? '') >= now).length,
-                },
-                { label: 'Pending requests', value: all.filter((b) => b.status === 'requested').length },
+                { label: 'Pending', value: all.filter((b) => b.status === 'requested').length },
+                { label: 'Accepted', value: all.filter((b) => b.status === 'accepted').length },
                 { label: 'Completed', value: all.filter((b) => b.status === 'completed').length },
-                { label: 'Reviews to write', value: toReview },
+                { label: 'Favourites', value: saved.length },
               ]}
             />
           )}
@@ -377,6 +372,8 @@ function HouseholdDashboard({ profile }: { profile: Profile }) {
 function WorkerDashboard({ profile }: { profile: Profile }) {
   const bookings = useBookings(profile.id)
   const me = useAsync(() => getMyWorkerProfile(profile.id), [profile.id])
+  // Same public numbers households see on the profile (confirmed employers).
+  const publicMe = useAsync(() => (me.data?.slug ? getWorker(me.data.slug) : Promise.resolve(null)), [me.data?.slug])
   const { areas, services } = useReferenceData()
   const all = useMemo(() => bookings.data?.bookings ?? [], [bookings.data])
   const requests = all.filter((b) => b.status === 'requested')
@@ -407,9 +404,9 @@ function WorkerDashboard({ profile }: { profile: Profile }) {
           <StatTiles
             items={[
               { label: 'New requests', value: requests.length },
-              { label: 'Upcoming jobs', value: all.filter((b) => b.status === 'accepted').length },
-              { label: 'Jobs done', value: all.filter((b) => b.status === 'completed').length },
               { label: 'Rating', value: me.data?.ratingCount ? `${me.data.ratingAvg.toFixed(1)}★` : 'New' },
+              { label: 'Jobs done', value: all.filter((b) => b.status === 'completed').length },
+              { label: 'Employers confirmed', value: publicMe.data?.employersConfirmed ?? 0 },
             ]}
           />
         )}
@@ -461,9 +458,12 @@ function WorkerDashboard({ profile }: { profile: Profile }) {
         </section>
 
         <section id="schedule" className="card panel-pad" aria-labelledby="week-heading">
-          <h2 id="week-heading" className="panel-title">
-            Weekly availability
-          </h2>
+          <div className="section-head">
+            <h2 id="week-heading" className="panel-title">
+              This week
+            </h2>
+            <a href="#profile">Edit availability</a>
+          </div>
           <ul className="week-grid" data-testid="week-grid">
             {week.map((d) => (
               <li key={d.day} className={d.windows.length ? 'on' : 'off'}>
@@ -552,12 +552,19 @@ export default function DashboardPage() {
 
   return (
     <div className="page container">
-      <h1>{profile.fullName ? `Assalam o Alaikum, ${profile.fullName.split(' ')[0]}` : 'Your dashboard'}</h1>
+      <h1>{profile.fullName ? `Welcome back, ${profile.fullName.split(' ')[0]}` : 'Your dashboard'}</h1>
       <p className="muted">
-        {profile.role === 'employer' && 'Household account'}
+        {profile.role === 'employer' && 'Track every request in one place.'}
         {profile.role === 'worker' && 'Worker account'}
         {profile.role === 'admin' && 'Administrator account'}
       </p>
+      {profile.role === 'employer' && (
+        <p>
+          <Link className="btn" to="/search">
+            Find a worker
+          </Link>
+        </p>
+      )}
       {flash && <Alert kind="success">{flash}</Alert>}
       {profile.role === 'employer' && <HouseholdDashboard profile={profile} />}
       {profile.role === 'worker' && <WorkerDashboard profile={profile} />}

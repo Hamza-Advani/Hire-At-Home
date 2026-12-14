@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { BookingTimeline } from '../components/BookingTimeline'
 import { Alert, Loading, SampleBadge } from '../components/Status'
 import { Turnstile } from '../components/Turnstile'
-import { Avatar } from '../components/ui'
+import { Avatar, StatusChip } from '../components/ui'
 import { requestBooking } from '../lib/account'
 import { getBusySlots, getWorker } from '../lib/api'
 import { useAuth } from '../lib/auth'
@@ -20,7 +20,7 @@ import { hasErrors, LIMITS, validateBooking, type BookingInput, type FieldErrors
 import { findArea } from '../lib/zones'
 
 const DAYS_SHOWN = 14
-const STEP_NAMES = ['Choose a time', 'Details', 'Request sent'] as const
+const STEP_NAMES = ['Pick a time', 'Review & send', 'Request sent'] as const
 
 function dayName(dateKey: string, opts: Intl.DateTimeFormatOptions) {
   return new Date(`${dateKey}T12:00:00+05:00`).toLocaleDateString('en-GB', { ...opts, timeZone: 'Asia/Karachi' })
@@ -194,7 +194,7 @@ export default function BookingRequestPage() {
       {step === 0 && (
         <section className="card panel-pad stack" aria-labelledby="step-time" data-testid="booking-step-time">
           <h2 id="step-time" className="panel-title">
-            Choose a time
+            Pick a date and time
           </h2>
           <div className="field">
             <label htmlFor="b-duration">Duration</label>
@@ -214,7 +214,7 @@ export default function BookingRequestPage() {
             </select>
           </div>
           <fieldset>
-            <legend>Day</legend>
+            <legend>Pick a date</legend>
             <ul className="date-strip">
               {dates.map((d) => (
                 <li key={d.key}>
@@ -237,7 +237,7 @@ export default function BookingRequestPage() {
           </fieldset>
           {chosenDay && (
             <fieldset>
-              <legend>Start time on {dayName(chosenDay.key, { weekday: 'long', day: 'numeric', month: 'long' })}</legend>
+              <legend>Time slot on {dayName(chosenDay.key, { weekday: 'long', day: 'numeric', month: 'long' })}</legend>
               <ul className="slot-grid" data-testid="slot-grid">
                 {chosenDay.slots.map((s) => (
                   <li key={s.iso}>
@@ -272,7 +272,7 @@ export default function BookingRequestPage() {
 
       {step === 1 && (
         <form className="card panel-pad stack" onSubmit={onSubmit} noValidate aria-label="Booking request" data-testid="booking-form">
-          <h2 className="panel-title">Details</h2>
+          <h2 className="panel-title">Review & send</h2>
           <dl className="summary-list" aria-label="Summary">
             <dt>When</dt>
             <dd>
@@ -375,6 +375,10 @@ export default function BookingRequestPage() {
           <h2 id="step-sent" className="panel-title">
             Request sent
           </h2>
+          <p className="pill-row">
+            <StatusChip status="requested" />
+            <span className="muted">Waiting for {worker.fullName.split(' ')[0]} to accept or decline.</span>
+          </p>
           <p>
             {worker.fullName} will accept or decline your request for{' '}
             <strong>
