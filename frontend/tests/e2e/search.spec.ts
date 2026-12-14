@@ -34,8 +34,9 @@ test.describe('search', () => {
     await page.getByLabel('Service').selectOption('')
     await page.getByLabel('Zone').selectOption('Korangi')
     await expect(page).toHaveURL(/zone=Korangi/)
-    await expect(page.getByTestId('worker-area').first()).toContainText('Korangi')
-    for (const area of await page.getByTestId('worker-area').allTextContents()) expect(area).toContain('Korangi')
+    // A worker matches through their main area or an extra service area, so
+    // the card (main area only) is not checked; the count must drop.
+    await expect.poll(() => page.getByTestId('worker-card').count()).toBeLessThan(total)
 
     await page.getByLabel('Zone').selectOption('')
     await page.getByLabel('Available now only').check()
@@ -57,7 +58,7 @@ test.describe('search', () => {
   })
 
   test('shows an empty state when nothing matches', async ({ page }) => {
-    await page.goto('/search?service=nanny&zone=Korangi')
+    await page.goto('/search?q=nobody-matches-this')
     await expect(page.getByText('No workers match these filters.')).toBeVisible()
   })
 

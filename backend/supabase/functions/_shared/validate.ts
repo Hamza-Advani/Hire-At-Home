@@ -56,3 +56,28 @@ export function oneOf<T extends string>(value: unknown, field: string, options: 
   }
   return value as T
 }
+
+/** Review tags the database accepts (it also checks which side may use which). */
+export const REVIEW_TAGS = [
+  'Punctual',
+  'Careful',
+  'Clean work',
+  'Friendly',
+  'Clear instructions',
+  'Respectful',
+  'On time',
+  'Safe home',
+] as const
+
+/** Optional list of up to four distinct tags from REVIEW_TAGS. */
+export function tags(value: unknown): string[] {
+  if (value === undefined || value === null) return []
+  if (!Array.isArray(value) || value.length > 4) throw new ValidationError('Tags are invalid.')
+  const out = value.map((t) => oneOf(t, 'Tag', REVIEW_TAGS))
+  return [...new Set(out)]
+}
+
+/** Booking length in whole hours; defaults to four (a morning). */
+export function durationHours(value: unknown): number {
+  return value === undefined || value === null ? 4 : int(value, 'Duration', 1, 12)
+}

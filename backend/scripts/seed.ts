@@ -1,15 +1,17 @@
 /**
  * Seeds sample data and the admin account. Safe to run more than once.
  *
- *   npm run seed            (reads .env.local)
+ *   npm run seed              (reads .env.local)
+ *   npm run seed -- --remove  (deletes all sample rows and sample sign-in accounts)
  *
  * Needs VITE_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY. ADMIN_EMAIL and
  * ADMIN_PASSWORD are optional; when set, that account gets the admin role.
  *
- * - 12 sample workers and 3 sample employers, each a real auth account with a
- *   random password that is generated here and never printed or stored.
- * - 10 completed sample bookings, each with a sample review (ratings are
- *   recalculated by the reviews trigger).
+ * - 60 sample workers and 12 sample households, each a real auth account with
+ *   a random password that is generated here and never printed or stored.
+ * - 70 completed sample bookings and 80 sample reviews (70 households rating
+ *   workers, 10 workers rating households). Ratings are recalculated by the
+ *   reviews trigger.
  * - Everything is marked is_sample = true (and user metadata is_sample = "true"),
  *   so supabase/scripts/remove_sample_data.sql can delete it all.
  *
@@ -102,10 +104,33 @@ async function seedAdmin(db: SupabaseClient) {
   console.log('Admin: role set to admin for the account in ADMIN_EMAIL.')
 }
 
+/**
+ * Deletes every sample row, then the sample sign-in accounts (only the
+ * service role can delete auth users; the admin panel removes the rows).
+ */
+async function removeSampleData(db: SupabaseClient) {
+  for (const table of ['reviews', 'bookings', 'worker_profiles', 'profiles'] as const) {
+    const { error } = await db.from(table).delete().eq('is_sample', true)
+    check(`remove sample ${table}`, error)
+  }
+  let removed = 0
+  for (const id of [...SAMPLE_WORKERS, ...SAMPLE_EMPLOYERS].map((p) => p.id)) {
+    const { error } = await db.auth.admin.deleteUser(id)
+    if (!error) removed++
+    else if (!/not.?found/i.test(error.message)) check('delete sample account', error)
+  }
+  console.log(`Removed all sample rows and ${removed} sample sign-in accounts.`)
+}
+
 async function main() {
   const url = env('VITE_SUPABASE_URL')!
   const serviceKey = env('SUPABASE_SERVICE_ROLE_KEY')!
   const db = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } })
+
+  if (process.argv.includes('--remove')) {
+    await removeSampleData(db)
+    return
+  }
 
   const counts = { created: 0, existing: 0 }
   for (const w of SAMPLE_WORKERS) {
@@ -119,8 +144,8 @@ async function main() {
   // Profiles: name, role and fake phone. Upserts so the script also repairs rows.
   let res = await db.from('profiles').upsert(
     [
-      ...SAMPLE_WORKERS.map((w) => ({ id: w.id, full_name: w.fullName, role: 'worker', phone: w.phone })),
-      ...SAMPLE_EMPLOYERS.map((e) => ({ id: e.id, full_name: e.fullName, role: 'employer' })),
+      ...SAMPLE_WORKERS.map((w) => ({ id: w.id, full_name: w.fullName, role: 'worker', phone: w.phone, is_sample: true })),
+      ...SAMPLE_EMPLOYERS.map((e) => ({ id: e.id, full_name: e.fullName, role: 'employer', is_sample: true })),
     ],
     { onConflict: 'id' },
   )
@@ -135,6 +160,13 @@ async function main() {
       is_available: w.isAvailable,
       service_id: w.serviceId,
       area_id: w.areaId,
+      slug: w.slug,
+      experience_years: w.experienceYears,
+      employment_type: w.employmentType,
+      skills: w.skills,
+      languages: w.languages,
+      shift: w.shift,
+      phone_verified: w.phoneVerified,
       is_sample: true,
     })),
     { onConflict: 'id' },
@@ -170,7 +202,8 @@ async function main() {
         status: 'completed',
         service_id: worker.serviceId,
         area_id: worker.areaId,
-        scheduled_for: new Date(now - b.daysAgo * DAY_MS).toISOString(),
+        scheduled_for: new Date(Math.floor((now - b.daysAgo * DAY_MS) / DAY_MS) * DAY_MS + (b.hour - 5) * 3_600_000).toISOString(),
+        duration_hours: b.durationHours,
         created_at: new Date(now - (b.daysAgo + 2) * DAY_MS).toISOString(),
         notes: 'Sample booking.',
         is_sample: true,
@@ -189,6 +222,7 @@ async function main() {
       rating: r.rating,
       comment: r.comment,
       created_at: r.createdAt,
+      tags: r.tags,
       is_sample: true,
     })),
     { onConflict: 'id' },

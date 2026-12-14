@@ -72,3 +72,20 @@ describe('turnstile-verify: request validation', () => {
     expect(() => v.oneOf('admin', 'Role', ['employer', 'worker'] as const)).toThrow()
   })
 })
+
+describe('prototype fields', () => {
+  it('accepts known review tags, removes duplicates, rejects others', () => {
+    expect(v.tags(undefined)).toEqual([])
+    expect(v.tags(['Punctual', 'Punctual', 'Careful'])).toEqual(['Punctual', 'Careful'])
+    expect(() => v.tags(['Punctual', 'Careful', 'Friendly', 'Clean work', 'On time'])).toThrow(/Tags are invalid/)
+    expect(() => v.tags(['<script>'])).toThrow(/Tag is invalid/)
+    expect(() => v.tags('Punctual')).toThrow(/Tags are invalid/)
+  })
+
+  it('defaults the duration to four hours and keeps it between 1 and 12', () => {
+    expect(v.durationHours(undefined)).toBe(4)
+    expect(v.durationHours(6)).toBe(6)
+    expect(() => v.durationHours(0)).toThrow(/Duration is invalid/)
+    expect(() => v.durationHours(13)).toThrow(/Duration is invalid/)
+  })
+})

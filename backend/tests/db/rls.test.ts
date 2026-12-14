@@ -13,7 +13,9 @@ let db: PGlite
 let bookingEmp1: string // EMP1 -> WRK1
 let bookingEmp2: string // EMP2 -> WRK2
 
-const inOneDay = () => new Date(Date.now() + 24 * 3600 * 1000).toISOString()
+// Each call gets its own slot (a day ahead, 13 hours apart) so test bookings never clash.
+let slot = 0
+const inOneDay = () => new Date(Date.now() + (24 + 13 * slot++) * 3600 * 1000).toISOString()
 
 async function createBooking(employer: string, worker: string): Promise<string> {
   return as(
@@ -89,15 +91,23 @@ describe('reference data', () => {
     expect(r.rows[0].n).toBe(0)
   })
 
-  it('seeds the six services', async () => {
+  it('seeds the fourteen categories, old six renamed in place', async () => {
     const r = await db.query<{ name: string }>('select name from public.services order by id')
     expect(r.rows.map((x) => x.name)).toEqual([
-      'Ghar ka kaam',
+      'Maid',
       'Driver',
-      'Repairs',
+      'Skilled',
       'Cook',
       'Nanny',
-      'Dukan/Office',
+      'Cleaner',
+      'Gardener',
+      'Laundry',
+      'Elder care',
+      'Electrician',
+      'Plumber',
+      'Carpenter',
+      'Painter',
+      'AC technician',
     ])
   })
 })
@@ -323,7 +333,7 @@ describe('areas and services management', () => {
   it('an admin can insert areas and services', async () => {
     await as(db, 'authenticated', ADMIN, async (tx) => {
       await tx.query(`insert into public.areas (name, zone, lat, lng) values ('Test Town', 'Malir', 24.9, 67.1)`)
-      await tx.query(`insert into public.services (name, slug) values ('Gardener', 'gardener')`)
+      await tx.query(`insert into public.services (name, slug) values ('Tailor', 'tailor')`)
     })
   })
 

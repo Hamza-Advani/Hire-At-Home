@@ -11,7 +11,9 @@ let db: PGlite
 let booking: string
 let review: string
 
-const inOneDay = () => new Date(Date.now() + 24 * 3600 * 1000).toISOString()
+// Each call gets its own slot (a day ahead, 13 hours apart) so test bookings never clash.
+let slot = 0
+const inOneDay = () => new Date(Date.now() + (24 + 13 * slot++) * 3600 * 1000).toISOString()
 
 async function rpc(user: string | null, sql: string, params: unknown[] = [], commit = true) {
   return as(db, user ? 'authenticated' : 'anon', user, (tx) => tx.query(sql, params), commit)
