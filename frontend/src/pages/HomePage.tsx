@@ -1,7 +1,7 @@
 import { Check, Lock, MapPin, Search, ShieldCheck, Star } from 'lucide-react'
 import { useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { Loading } from '../components/Status'
+import { Loading, SampleNotice } from '../components/Status'
 import { Avatar, CategoryIcon, Stars, TrustBadges } from '../components/ui'
 import { shortName } from '../lib/display'
 import { listWorkers } from '../lib/api'
@@ -168,6 +168,7 @@ export default function HomePage() {
             <h2 id="top-heading">Top-rated near you</h2>
             <Link to="/search?sort=rating">See more →</Link>
           </div>
+          {top.some((w) => w.isSample) && <SampleNotice />}
           {workers.loading ? (
             <Loading label="Loading workers…" />
           ) : workers.error ? (

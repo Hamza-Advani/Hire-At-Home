@@ -1,7 +1,7 @@
 import { X } from 'lucide-react'
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { Alert, EmptyState, Loading } from '../components/Status'
+import { Alert, EmptyState, Loading, SampleNotice } from '../components/Status'
 import { WorkerCard } from '../components/WorkerCard'
 import { ZONES, type Zone } from '../data/areas'
 import { listWorkers } from '../lib/api'
@@ -300,6 +300,7 @@ export default function SearchPage() {
             </Suspense>
           )}
 
+          {!workers.loading && results.some((w) => w.isSample) && <SampleNotice />}
           {workers.loading ? (
             <Loading label="Loading workers…" />
           ) : results.length === 0 && !workers.error ? (

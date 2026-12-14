@@ -15,6 +15,7 @@ test.describe('search', () => {
     await expect(cards.first()).toBeVisible()
     expect(await cards.count()).toBeGreaterThanOrEqual(10)
     await expect(cards.first().getByText('Sample', { exact: true })).toBeVisible()
+    await expect(page.getByTestId('sample-notice')).toContainText('are fictional examples, not real workers')
     expect(errors).toEqual([])
   })
 
@@ -68,6 +69,8 @@ test.describe('search', () => {
   test('shows an empty state when nothing matches', async ({ page }) => {
     await page.goto('/search?q=nobody-matches-this')
     await expect(page.getByText('No workers match these filters.')).toBeVisible()
+    // Nothing is listed, so there is nothing to explain.
+    await expect(page.getByTestId('sample-notice')).toHaveCount(0)
   })
 
   test('map shows on request with OpenStreetMap tiles', async ({ page }) => {

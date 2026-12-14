@@ -21,6 +21,7 @@ test.describe('home page', () => {
         await expect(nav.getByRole('link', { name: l })).toBeVisible()
       }
     }
+    await expect(page.getByTestId('sample-notice')).toContainText('are fictional examples, not real workers')
     expect(errors).toEqual([])
   })
 
