@@ -274,8 +274,13 @@ export async function getWorker(idOrSlug: string): Promise<WorkerDetail | null> 
   }
 }
 
-/** Start times of a worker's accepted bookings (no names), for the profile calendar. */
-export async function getBusySlots(workerId: string, from: Date, days: number): Promise<string[]> {
+export interface BusySlot {
+  startsAt: string
+  durationHours: number
+}
+
+/** A worker's accepted bookings as times only (no names), for the calendar and slot picker. */
+export async function getBusySlots(workerId: string, from: Date, days: number): Promise<BusySlot[]> {
   const supabase = await getSupabase()
   // Fixture workers have only past, completed sample bookings: nothing is busy.
   if (!supabase) return []
@@ -285,5 +290,8 @@ export async function getBusySlots(workerId: string, from: Date, days: number): 
     p_days: days,
   })
   if (error) throw error
-  return ((data ?? []) as Array<{ starts_at: string }>).map((r) => r.starts_at)
+  return ((data ?? []) as Array<{ starts_at: string; duration_hours: number }>).map((r) => ({
+    startsAt: r.starts_at,
+    durationHours: r.duration_hours,
+  }))
 }
