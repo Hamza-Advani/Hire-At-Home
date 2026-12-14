@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router'
+import { ReportReviewButton } from '../components/ReportReviewButton'
 import { StarRating } from '../components/StarRating'
 import { Alert, EmptyState, Loading, SampleBadge } from '../components/Status'
 import { AvailabilityBadge } from '../components/WorkerCard'
@@ -164,6 +165,7 @@ export default function WorkerProfilePage() {
                   {new Date(r.createdAt).toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' })}
                   {r.isSample && ' · Sample review'}
                 </p>
+                <ReportReviewButton reviewId={r.id} />
               </li>
             ))}
           </ul>

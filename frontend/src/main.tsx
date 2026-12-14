@@ -5,6 +5,7 @@ import { CrashFallback } from './components/CrashFallback'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { captureError, initMonitoringWhenIdle } from './lib/monitoring'
 import './styles/global.css'
+import './styles/components.css'
 
 initMonitoringWhenIdle()
 window.addEventListener('unhandledrejection', (e) => captureError(e.reason, { source: 'unhandledrejection' }))

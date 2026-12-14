@@ -12,7 +12,14 @@ const WorkerProfilePage = lazy(() => import('./pages/WorkerProfilePage'))
 const BookingRequestPage = lazy(() => import('./pages/BookingRequestPage'))
 const DashboardPage = lazy(() => import('./pages/DashboardPage'))
 const ComplaintsPage = lazy(() => import('./pages/ComplaintsPage'))
-const AdminPage = lazy(() => import('./pages/AdminPage'))
+const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'))
+const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'))
+const AdminReports = lazy(() => import('./pages/admin/AdminReports'))
+const AdminReviews = lazy(() => import('./pages/admin/AdminReviews'))
+const AdminUsers = lazy(() => import('./pages/admin/AdminUsers'))
+const AdminBookings = lazy(() => import('./pages/admin/AdminBookings'))
+const AdminActivity = lazy(() => import('./pages/admin/AdminActivity'))
+const AdminSettings = lazy(() => import('./pages/admin/AdminSettings'))
 const LegalPage = lazy(() => import('./pages/LegalPage'))
 const SignInPage = lazy(() => import('./pages/SignInPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
@@ -41,10 +48,18 @@ export default function App() {
                 path="/admin"
                 element={
                   <RequireAuth roles={['admin']}>
-                    <AdminPage />
+                    <AdminLayout />
                   </RequireAuth>
                 }
-              />
+              >
+                <Route index element={<AdminDashboard />} />
+                <Route path="moderation" element={<AdminReports />} />
+                <Route path="reviews" element={<AdminReviews />} />
+                <Route path="users" element={<AdminUsers />} />
+                <Route path="bookings" element={<AdminBookings />} />
+                <Route path="activity" element={<AdminActivity />} />
+                <Route path="settings" element={<AdminSettings />} />
+              </Route>
               <Route path="/privacy" element={<LegalPage kind="privacy" />} />
               <Route path="/terms" element={<LegalPage kind="terms" />} />
               <Route path="/signin" element={<SignInPage />} />

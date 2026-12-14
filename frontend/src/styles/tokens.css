@@ -5,6 +5,18 @@
  * Every text/background pair used below meets WCAG AA (4.5:1 for body text).
  */
 :root {
+  /* Design Guide palette (HireAtHome_Design_Guide.pdf, section 2). */
+  --teal: #0e4d54;
+  --teal-light: #2f7a80;
+  --amber: #e9a23b;
+  --sand: #faf5ec;
+  --mist: #eef5f4;
+  --ink: #22292b;
+  --grey: #6a7378;
+  --danger: #b4442b;
+  --radius-card: 12px; /* about 3 mm */
+  --radius-pill: 999px;
+
   /* Primary: #0b5394 on white = 7.9:1 */
   --color-primary: #0b5394;
   --color-primary-hover: #083f71;
