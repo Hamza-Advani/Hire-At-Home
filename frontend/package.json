@@ -17,6 +17,8 @@
     "legal-md": "node scripts/legal-md.ts"
   },
   "dependencies": {
+    "@fontsource/caladea": "^5.3.1",
+    "@fontsource/carlito": "^5.3.1",
     "@sentry/react": "^11.24.0",
     "@supabase/supabase-js": "^2.120.0",
     "leaflet": "^1.9.4",

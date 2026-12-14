@@ -1,5 +1,11 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { trackConsoleErrors } from './helpers'
+
+/** Phones keep the filter panel folded behind a button. */
+async function openFilters(page: Page) {
+  const toggle = page.getByRole('button', { name: /^Filters/ })
+  if (await toggle.isVisible()) await toggle.click()
+}
 
 test.describe('search', () => {
   test('shows sample workers with a Sample badge', async ({ page }) => {
@@ -16,6 +22,7 @@ test.describe('search', () => {
     await page.goto('/search')
     await expect(page.getByTestId('worker-card').first()).toBeVisible()
     const total = await page.getByTestId('worker-card').count()
+    await openFilters(page)
 
     await page.getByLabel('Service').selectOption({ label: 'Cook' })
     await expect(page).toHaveURL(/service=cook/)
@@ -65,15 +72,24 @@ test.describe('search', () => {
 
 test('quick search from home and the back button both drive the filters', async ({ page }) => {
   await page.goto('/')
-  await page.getByLabel('I need').selectOption({ label: 'Driver' })
-  await page.getByLabel('In', { exact: true }).selectOption('Korangi')
+  await page.getByLabel('What work do you need?').fill('driver')
+  await page.getByLabel('Where?').selectOption('Korangi')
   await page.getByRole('button', { name: 'Search workers' }).click()
-  await expect(page).toHaveURL(/service=driver/)
-  await expect(page.getByRole('combobox', { name: 'Service', exact: true })).toHaveValue('driver')
-  await expect(page.getByRole('combobox', { name: 'Zone', exact: true })).toHaveValue('Korangi')
+  await expect(page).toHaveURL(/q=driver/)
+  await expect(page.getByRole('searchbox', { name: 'Search' })).toHaveValue('driver')
+  await expect(page.getByRole('combobox', { name: 'Zone', exact: true, includeHidden: true })).toHaveValue('Korangi')
 
-  await page.getByTestId('worker-card').first().getByRole('link').click()
+  await page.getByTestId('worker-card').first().getByRole('heading').getByRole('link').click()
   await expect(page).toHaveURL(/\/workers\//)
   await page.goBack()
-  await expect(page.getByRole('combobox', { name: 'Zone', exact: true })).toHaveValue('Korangi')
+  await expect(page.getByRole('combobox', { name: 'Zone', exact: true, includeHidden: true })).toHaveValue('Korangi')
+})
+
+test('sorting by lowest price orders the results', async ({ page }) => {
+  await page.goto('/search?sort=price')
+  await expect(page.getByLabel('Sort by')).toHaveValue('price')
+  const prices = await page.getByTestId('worker-card').locator('.pill', { hasText: '/hour' }).allTextContents()
+  const nums = prices.map((p) => Number(p.replace(/[^0-9]/g, '')))
+  expect(nums.length).toBeGreaterThan(1)
+  expect([...nums].sort((a, b) => a - b)).toEqual(nums)
 })

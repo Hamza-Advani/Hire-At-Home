@@ -1,25 +1,107 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { Loading } from '../components/Status'
+import { initials, WorkerCard } from '../components/WorkerCard'
 import { ZONES } from '../data/areas'
-import { SERVICES } from '../data/services'
+import { listHiringHistory } from '../lib/account'
+import { listWorkers } from '../lib/api'
+import { useAuth } from '../lib/auth'
+import { formatRating } from '../lib/rating'
+import { CATEGORIES, EMPTY_FILTERS, filtersToParams, filterWorkers } from '../lib/search'
 import { usePageMeta } from '../lib/seo'
+import { useAsync } from '../lib/useAsync'
+import { useReferenceData } from '../lib/useReferenceData'
+
+/** "Your past workers" with one-tap rehire; only for signed-in employers. */
+function PastWorkers({ employerId }: { employerId: string }) {
+  const history = useAsync(() => listHiringHistory(employerId), [employerId])
+  const workers = (history.data ?? []).slice(0, 3)
+  if (history.loading || history.error || workers.length === 0) return null
+  return (
+    <section className="home-section" aria-labelledby="past-heading">
+      <div className="section-head">
+        <h2 id="past-heading">Your past workers</h2>
+        <Link to="/dashboard">See all</Link>
+      </div>
+      <ul className="plain-list card-grid">
+        {workers.map((w) => (
+          <li key={w.workerId} className="card worker-card">
+            <div className="worker-card-head">
+              <span className="avatar" aria-hidden="true">
+                {initials(w.workerName ?? 'Worker')}
+              </span>
+              <div className="worker-card-title">
+                <h3>
+                  <Link to={`/workers/${w.workerId}`}>{w.workerName ?? 'Worker'}</Link>
+                </h3>
+                <p className="muted small">
+                  {w.serviceName ?? 'Service'} · hired {w.completedBookings} time{w.completedBookings === 1 ? '' : 's'}
+                </p>
+              </div>
+            </div>
+            <div className="worker-card-foot">
+              <span className="small">{formatRating(w.ratingAvg)}★</span>
+              <Link className="btn btn-accent btn-small" to={`/book/${w.workerId}`}>
+                Rehire
+              </Link>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function TopWorkers() {
+  const { areas, services } = useReferenceData()
+  const workers = useAsync(listWorkers, [])
+  const top = filterWorkers(workers.data ?? [], { ...EMPTY_FILTERS, sort: 'rating' }, areas, services).slice(0, 3)
+  return (
+    <section className="home-section" aria-labelledby="top-heading">
+      <div className="section-head">
+        <h2 id="top-heading">Top workers near you</h2>
+        <Link to="/search?sort=rating">See all</Link>
+      </div>
+      {workers.loading ? (
+        <Loading label="Loading workers…" />
+      ) : workers.error ? (
+        <p className="muted">{workers.error}</p>
+      ) : top.length === 0 ? (
+        <p className="muted">No workers have joined yet. Check back soon.</p>
+      ) : (
+        <ul className="plain-list card-grid">
+          {top.map((w) => (
+            <li key={w.id}>
+              <WorkerCard worker={w} areas={areas} services={services} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
 
 export default function HomePage() {
   usePageMeta({
-    title: 'HireAtHome: Book trusted home workers in Karachi',
+    title: 'HireAtHome: Find trusted workers in Karachi',
     description:
-      'Find and book cooks, drivers, nannies, repair workers and house help near you in Karachi. Search by zone and area, compare ratings, and book in minutes.',
+      'Find and book cooks, drivers, nannies, repair workers and house help near you in Karachi. Search by task and area, compare ratings, and book in minutes.',
     path: '/',
   })
   const navigate = useNavigate()
-  const [service, setService] = useState('')
+  const { profile } = useAuth()
+  const [query, setQuery] = useState('')
   const [zone, setZone] = useState('')
+  const [availableOnly, setAvailableOnly] = useState(false)
 
   function onSearch(e: FormEvent) {
     e.preventDefault()
-    const params = new URLSearchParams()
-    if (service) params.set('service', service)
-    if (zone) params.set('zone', zone)
+    const params = filtersToParams({
+      ...EMPTY_FILTERS,
+      query: query.trim(),
+      zone: zone as typeof EMPTY_FILTERS.zone,
+      availableOnly,
+    })
     navigate(`/search${params.size ? `?${params}` : ''}`)
   }
 
@@ -27,25 +109,25 @@ export default function HomePage() {
     <>
       <section className="hero">
         <div className="container">
-          <h1>Trusted home workers across Karachi</h1>
+          <h1>Find trusted workers, for any task</h1>
           <p className="hero-lead">
-            Book a cook, driver, nanny, repair worker or house help in your area. See ratings from real employers, and
-            get the worker&apos;s number once they accept.
+            Cooks, drivers, nannies, repair workers and house help across Karachi. See real reviews, send a request,
+            and get the worker&apos;s number once they accept.
           </p>
-          <form className="hero-search card" onSubmit={onSearch} aria-label="Quick search">
-            <div className="field">
-              <label htmlFor="home-service">I need</label>
-              <select id="home-service" value={service} onChange={(e) => setService(e.target.value)}>
-                <option value="">Any service</option>
-                {SERVICES.map((s) => (
-                  <option key={s.id} value={s.slug}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
+          <form className="hero-search" onSubmit={onSearch} role="search" aria-label="Find workers">
+            <div className="field hero-query">
+              <label htmlFor="home-query">What work do you need?</label>
+              <input
+                id="home-query"
+                type="search"
+                value={query}
+                maxLength={60}
+                placeholder="e.g. driver, cook, electrician"
+                onChange={(e) => setQuery(e.target.value)}
+              />
             </div>
             <div className="field">
-              <label htmlFor="home-zone">In</label>
+              <label htmlFor="home-zone">Where?</label>
               <select id="home-zone" value={zone} onChange={(e) => setZone(e.target.value)}>
                 <option value="">All of Karachi</option>
                 {ZONES.map((z) => (
@@ -55,55 +137,53 @@ export default function HomePage() {
                 ))}
               </select>
             </div>
-            <button type="submit" className="btn">
+            <button type="submit" className="btn btn-accent">
               Search workers
             </button>
+            <label className="chip-toggle">
+              <input type="checkbox" checked={availableOnly} onChange={(e) => setAvailableOnly(e.target.checked)} />
+              Available now
+            </label>
           </form>
         </div>
       </section>
 
-      <section className="page" aria-labelledby="services-heading">
-        <div className="container stack">
-          <h2 id="services-heading">Services</h2>
-          <ul className="grid grid-2 grid-3 plain-list">
-            {SERVICES.map((s) => (
-              <li key={s.id} className="card">
-                <h3>
-                  <Link to={`/search?service=${s.slug}`}>{s.name}</Link>
-                </h3>
-                <p className="muted">{s.description}</p>
+      <div className="page container stack-lg">
+        <section className="home-section" aria-labelledby="cat-heading">
+          <h2 id="cat-heading">Browse by category</h2>
+          <ul className="plain-list category-grid">
+            {CATEGORIES.map((c) => (
+              <li key={c.key}>
+                <Link className="category-tile" to={`/search?q=${c.key}`}>
+                  {c.label}
+                </Link>
               </li>
             ))}
           </ul>
+        </section>
 
-          <h2>How it works</h2>
-          <ol className="grid grid-3 steps">
+        {profile?.role === 'employer' && <PastWorkers employerId={profile.id} />}
+
+        <TopWorkers />
+
+        <section className="home-section" aria-labelledby="how-heading" id="how-it-works">
+          <h2 id="how-heading">How it works</h2>
+          <ol className="plain-list card-grid steps">
             <li className="card">
-              <h3>1. Search your area</h3>
-              <p className="muted">Filter by zone, area, service, availability and rating, on a list or a map.</p>
+              <h3>1. Search</h3>
+              <p className="muted">Type the work you need, pick your area, and compare ratings and prices.</p>
             </li>
             <li className="card">
-              <h3>2. Request a booking</h3>
+              <h3>2. Request</h3>
               <p className="muted">Pick a time and add a note. The worker accepts or declines.</p>
             </li>
             <li className="card">
-              <h3>3. Connect and review</h3>
-              <p className="muted">
-                Once accepted you see the worker&apos;s phone. After the job, both sides leave a review.
-              </p>
+              <h3>3. Review</h3>
+              <p className="muted">After the job, both sides leave a review, so trust is earned in both directions.</p>
             </li>
           </ol>
-
-          <div className="card help-card">
-            <h2>Need help choosing?</h2>
-            <p>Browse workers who are available now, or tell us about a problem and our team will help.</p>
-            <div className="btn-row">
-              <Link className="btn" to="/search?available=1">Available now</Link>
-              <Link className="btn btn-secondary" to="/complaints">Get help</Link>
-            </div>
-          </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </>
   )
 }

@@ -5,7 +5,7 @@ test.describe('worker profile', () => {
   test('opens from search and shows details, availability and reviews', async ({ page }) => {
     const errors = trackConsoleErrors(page)
     await page.goto('/search?service=cook&zone=Karachi%20East')
-    await page.getByTestId('worker-card').first().getByRole('link').click()
+    await page.getByTestId('worker-card').first().getByRole('heading').getByRole('link').click()
     await expect(page).toHaveURL(/\/workers\/[0-9a-f-]{36}$/)
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Sample')
     await expect(page.getByText('This is a sample profile')).toBeVisible()

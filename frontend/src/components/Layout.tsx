@@ -1,34 +1,52 @@
-import { useState, type ReactNode } from 'react'
-import { Link, NavLink, useLocation } from 'react-router'
+import type { ReactNode } from 'react'
+import { Link, NavLink } from 'react-router'
+import { useAuth } from '../lib/auth'
 import { useTestFixtures } from '../lib/env'
-
-export interface NavItem {
-  to: string
-  label: string
-}
-
-const BASE_NAV: NavItem[] = [
-  { to: '/', label: 'Home' },
-  { to: '/search', label: 'Find workers' },
-  { to: '/complaints', label: 'Complaints' },
-]
 
 interface Props {
   children: ReactNode
-  /** Extra links that depend on the signed-in user (dashboard, admin, sign in/out). */
+  /** Header links that depend on the signed-in user (requests, admin, account). */
   accountNav?: ReactNode
 }
 
-export function Layout({ children, accountNav }: Props) {
-  const [open, setOpen] = useState(false)
-  const location = useLocation()
-  const [lastPath, setLastPath] = useState(location.pathname)
-  if (lastPath !== location.pathname) {
-    // Close the mobile menu after navigating.
-    setLastPath(location.pathname)
-    setOpen(false)
-  }
+/** Account button shown in the header on phones, where the main nav is replaced by the tab bar. */
+function HeaderAccount() {
+  const { session } = useAuth()
+  return (
+    <Link className="header-account" to={session ? '/dashboard' : '/signin'}>
+      {session ? 'Account' : 'Sign in'}
+    </Link>
+  )
+}
 
+/** Phone-only bottom tab bar (Design Guide, section 3). */
+function TabBar() {
+  const { session } = useAuth()
+  return (
+    <nav className="tab-bar" aria-label="Quick">
+      <ul>
+        <li>
+          <NavLink to="/" end>
+            Home
+          </NavLink>
+        </li>
+        <li>
+          <NavLink to="/search">Search</NavLink>
+        </li>
+        <li>
+          <NavLink to={session ? '/dashboard' : '/signin'} state={session ? undefined : { from: '/dashboard' }}>
+            Requests
+          </NavLink>
+        </li>
+        <li>
+          <NavLink to={session ? '/dashboard#account' : '/signin'}>Profile</NavLink>
+        </li>
+      </ul>
+    </nav>
+  )
+}
+
+export function Layout({ children, accountNav }: Props) {
   return (
     <>
       <a className="skip-link" href="#main">
@@ -41,30 +59,18 @@ export function Layout({ children, accountNav }: Props) {
       )}
       <header className="site-header">
         <div className="container">
-          <Link to="/" className="brand">
-            HireAtHome
+          <Link to="/" className="brand" aria-label="HireAtHome home">
+            HireAt<span>Home</span>
           </Link>
-          <button
-            type="button"
-            className="btn btn-secondary btn-small nav-toggle"
-            aria-expanded={open}
-            aria-controls="site-nav"
-            onClick={() => setOpen((o) => !o)}
-          >
-            Menu
-          </button>
-          <nav id="site-nav" className="site-nav" aria-label="Main" data-open={open}>
+          <nav id="site-nav" className="site-nav" aria-label="Main">
             <ul>
-              {BASE_NAV.map((item) => (
-                <li key={item.to}>
-                  <NavLink to={item.to} end={item.to === '/'}>
-                    {item.label}
-                  </NavLink>
-                </li>
-              ))}
+              <li>
+                <NavLink to="/search">Find workers</NavLink>
+              </li>
               {accountNav}
             </ul>
           </nav>
+          <HeaderAccount />
         </div>
       </header>
       <main id="main" tabIndex={-1}>
@@ -74,23 +80,31 @@ export function Layout({ children, accountNav }: Props) {
         <div className="container">
           <ul>
             <li>
-              <Link to="/privacy">Privacy</Link>
+              <Link to="/help#how-it-works">How it works</Link>
             </li>
             <li>
-              <Link to="/terms">Terms</Link>
+              <Link to="/help#trust-and-safety">Trust and safety</Link>
+            </li>
+            <li>
+              <Link to="/help">Help</Link>
             </li>
             <li>
               <Link to="/complaints">Report a problem</Link>
             </li>
             <li>
-              <a href="https://github.com/Hamza-Advani/Hire-At-Home" rel="noopener noreferrer" target="_blank">
-                Source code
-              </a>
+              <Link to="/privacy">Privacy</Link>
+            </li>
+            <li>
+              <Link to="/terms">Terms</Link>
             </li>
           </ul>
-          <p>HireAtHome serves Karachi only. A CS-102 Web Technologies project, GU-Tech (Al-Ghazali University).</p>
+          <p>
+            HireAtHome serves Karachi. A CS-102 Web Technologies project by Muhammad Hamza (032) and Taha Khurram (020),
+            GU-Tech, Al-Ghazali University.
+          </p>
         </div>
       </footer>
+      <TabBar />
     </>
   )
 }

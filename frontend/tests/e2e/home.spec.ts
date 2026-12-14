@@ -6,10 +6,13 @@ test.describe('home page', () => {
     const errors = trackConsoleErrors(page)
     await page.goto('/')
     await expect(page).toHaveTitle(/HireAtHome/)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Trusted home workers across Karachi')
-    await expect(page.getByLabel('I need')).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'Services' })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Ghar ka kaam' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Find trusted workers, for any task')
+    await expect(page.getByLabel('What work do you need?')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Browse by category' })).toBeVisible()
+    for (const c of ['Home', 'Transport', 'Repairs', 'Business', 'Events']) {
+      await expect(page.locator('.category-grid').getByRole('link', { name: c, exact: true })).toBeVisible()
+    }
+    await expect(page.getByRole('heading', { name: 'Top workers near you' })).toBeVisible()
     expect(errors).toEqual([])
   })
 

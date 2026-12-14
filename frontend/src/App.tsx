@@ -21,6 +21,7 @@ const AdminBookings = lazy(() => import('./pages/admin/AdminBookings'))
 const AdminActivity = lazy(() => import('./pages/admin/AdminActivity'))
 const AdminSettings = lazy(() => import('./pages/admin/AdminSettings'))
 const LegalPage = lazy(() => import('./pages/LegalPage'))
+const HelpPage = lazy(() => import('./pages/HelpPage'))
 const SignInPage = lazy(() => import('./pages/SignInPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 
@@ -60,6 +61,7 @@ export default function App() {
                 <Route path="activity" element={<AdminActivity />} />
                 <Route path="settings" element={<AdminSettings />} />
               </Route>
+              <Route path="/help" element={<HelpPage />} />
               <Route path="/privacy" element={<LegalPage kind="privacy" />} />
               <Route path="/terms" element={<LegalPage kind="terms" />} />
               <Route path="/signin" element={<SignInPage />} />

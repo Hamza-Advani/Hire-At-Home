@@ -56,3 +56,24 @@ describe('search filters', () => {
     expect(bad).toEqual(EMPTY_FILTERS)
   })
 })
+
+describe('search bar query and sorting', () => {
+  it('matches words in name, headline, service and area, and category words', () => {
+    expect(ids(filterWorkers(workers, { ...EMPTY_FILTERS, query: 'transport' }, AREAS, SERVICES))).toEqual(
+      ids(filterWorkers(workers, { ...EMPTY_FILTERS, serviceSlug: 'driver' }, AREAS, SERVICES)),
+    )
+    expect(filterWorkers(workers, { ...EMPTY_FILTERS, query: 'zzzz-nothing' }, AREAS, SERVICES)).toEqual([])
+  })
+
+  it('round-trips query and sort through the URL and rejects unknown sorts', () => {
+    const f = { ...EMPTY_FILTERS, query: 'cook clifton', sort: 'price' as const }
+    expect(filtersFromParams(filtersToParams(f))).toEqual(f)
+    expect(filtersFromParams(new URLSearchParams('sort=drop-table')).sort).toBe('best')
+  })
+
+  it('lowest price puts workers without a rate last', () => {
+    const r = filterWorkers(workers, { ...EMPTY_FILTERS, sort: 'price' }, AREAS, SERVICES)
+    const rates = r.map((w) => w.hourlyRate ?? Infinity)
+    expect([...rates].sort((a, b) => a - b)).toEqual(rates)
+  })
+})

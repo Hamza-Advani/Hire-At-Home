@@ -30,9 +30,8 @@ test.describe('sign in', () => {
 
   test('header offers a sign-in link when signed out', async ({ page }) => {
     await page.goto('/')
-    const menu = page.getByRole('button', { name: 'Menu' })
-    if (await menu.isVisible()) await menu.click()
-    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Sign in' }).click()
+    // Desktop shows it in the main nav; phones show it as the amber header button.
+    await page.getByRole('banner').getByRole('link', { name: 'Sign in' }).filter({ visible: true }).first().click()
     await expect(page).toHaveURL(/\/signin$/)
   })
 })
