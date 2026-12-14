@@ -65,3 +65,44 @@ under the relevant section. Dates are Pakistan time (PKT).
 - **Likely duplicates kept as given:** Naazimabad and Nazimabad, Keamari and Kemari, Defence and DHA. All were in the brief, so all are seeded. Merge any duplicates through /admin.
 - **Service list:** Ghar ka kaam, Driver, Repairs, Cook, Nanny, and "Dukan/Office" (a default for shop and office help). The owner must confirm.
 - **Zone placement** of each area (see decision 14).
+
+## Prototype gap analysis (2026-12-14)
+
+Source of truth: `docs/UIUX_Prototype.pdf` (v1.0, 10 pages). It replaces the earlier Design Guide (teal/amber, Caladea). Inventory of `main` at `b8b001a`, checked against the prototype and the brief:
+
+| Area | Exists | Gap |
+|---|---|---|
+| Design system | Teal/amber tokens, Caladea/Carlito | Inter; prototype palette (#0F766E, #14B8A6, #2563EB, #0F172A, #F59E0B, #F8FAFC); status chips; Decline button |
+| Nav | Find workers, Requests, Help, Account | Find workers, How it works, For workers, Safety, Log in, Sign up; tab bar Home/Search/Bookings/Profile |
+| Landing | Hero, categories, top workers | Prototype copy, service+area bar, popular chips, category counts from DB, "Why families trust us" |
+| Categories | 6 (`services`) | 14 with icon key and active flag |
+| Search | Service/zone/area/rating/available filters, map | Category checkboxes, rating 4.5+/4.0+, experience, Monday/Weekends, removable chips, sort by reviews, "N maids in area", day chips, favourite heart |
+| Worker profile | Bio, availability, reviews | Slug URL, part/full time, experience, skills, languages, shift, month calendar, rating bars, masked contact box, report/block |
+| Booking | Single form | 3 steps with progress, slot grid, duration, summary, status timeline, unlocked contact |
+| Household dashboard | Booking cards, rehire | Sidebar, 4 summary cards, table with tabs and masked contact, favourites row |
+| Worker dashboard | Requests, settings | `/worker/requests`, sidebar, week grid, next job, stats |
+| Reviews | Two-sided, stars + comment | Tags, tag counts, household rating |
+| Admin | Dashboard, reports, reviews, users, bookings, activity, settings | Workers tab (verify phone, hide, is_sample), categories CRUD, sample-data toggle and removal |
+| Data | 15 sample workers | ~60 workers, ~80 reviews |
+
+### Decisions for this phase
+
+27. **Categories reuse the `services` table.** It already has slug and name, and every foreign key points at it. A migration adds `icon_key`, `is_active` and `sort_order`, renames the six old rows in place and adds eight more. Mapping of the earlier list: Ghar ka kaam → Maid, Driver → Driver, Repairs → Skilled, Cook → Cook, Nanny → Nanny, Dukan/Office → Cleaner (the closest fit; shop and office help is mostly cleaning). No old names remain as separate rows.
+28. **"Phone verified" means an admin checked it.** Sign-in is by email OTP, so the app cannot claim phone OTP. The badge appears only when `worker_profiles.phone_verified` is true, and only an admin can set it. "Employer confirmed" is counted from distinct employers with a completed booking, never typed in.
+29. **Reports reuse `complaints`.** It already has `target_type`/`target_id`, a status workflow and admin resolution. Reporting a profile adds the target type `worker`.
+30. **No staged merge conflict.** The brief asks for one resolved merge conflict in history. One will be resolved and described in a PR only if it happens for real; creating one on purpose would misrepresent the history.
+31. **Teammate work.** Taha Khurram has Write access but no branches, commits or PRs (checked 2026-12-14). Nothing is written under his name. Branches below marked *Taha* are reserved for him; if he has not opened them, Hamza's branch does the work and REPORT.md says so.
+
+### Branch ownership
+
+| Branch | Owner |
+|---|---|
+| `docs/prototype-gap-analysis` | Hamza |
+| `feat/data-categories-sample` | Hamza |
+| `feat/ui-prototype-theme` | Hamza |
+| `feat/ui-search-profile` | Hamza |
+| `feat/ui-booking-steps` | Hamza |
+| `feat/ui-dashboards` | Hamza |
+| `feat/admin-workers-categories` | Hamza |
+| `test/e2e-prototype-flows` | Taha (reserved) |
+| `docs/readme-final` | Taha (reserved) |
