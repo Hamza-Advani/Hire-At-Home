@@ -4,7 +4,15 @@ import { Alert, EmptyState, Loading } from '../components/Status'
 import { WorkerCard } from '../components/WorkerCard'
 import { ZONES, type Zone } from '../data/areas'
 import { listWorkers } from '../lib/api'
-import { EMPTY_FILTERS, filtersFromParams, filtersToParams, filterWorkers, type SearchFilters } from '../lib/search'
+import {
+  EMPTY_FILTERS,
+  filtersFromParams,
+  filtersToParams,
+  filterWorkers,
+  SORTS,
+  type SearchFilters,
+  type SortKey,
+} from '../lib/search'
 import { usePageMeta } from '../lib/seo'
 import { useAsync } from '../lib/useAsync'
 import { useReferenceData } from '../lib/useReferenceData'
@@ -39,6 +47,11 @@ export default function SearchPage() {
   const { areas, services } = useReferenceData()
   const workers = useAsync(listWorkers, [])
   const [showMap, setShowMap] = useState(wideScreen)
+  // Phones see results first; the filter panel opens from a button.
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const activeFilters =
+    Number(!!filters.serviceSlug) + Number(!!filters.zone) + Number(!!filters.areaId) +
+    Number(filters.availableOnly) + Number(filters.minRating > 0)
 
   const results = useMemo(
     () => filterWorkers(workers.data ?? [], filters, areas, services),
@@ -65,8 +78,42 @@ export default function SearchPage() {
   return (
     <div className="page container">
       <h1>Find workers</h1>
+      <div className="search-head">
+        <div className="field">
+          <label htmlFor="f-query">Search</label>
+          <input
+            id="f-query"
+            type="search"
+            maxLength={60}
+            placeholder="What work do you need?"
+            value={filters.query}
+            onChange={(e) => update({ query: e.target.value })}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="f-sort">Sort by</label>
+          <select id="f-sort" value={filters.sort} onChange={(e) => update({ sort: e.target.value as SortKey })}>
+            {SORTS.map((o) => (
+              <option key={o.key} value={o.key}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+      <button
+        type="button"
+        className="btn btn-secondary btn-small filters-toggle"
+        aria-expanded={filtersOpen}
+        aria-controls="search-filters"
+        onClick={() => setFiltersOpen((o) => !o)}
+      >
+        Filters{activeFilters ? ` (${activeFilters})` : ''}
+      </button>
       <div className="search-layout">
         <form
+          id="search-filters"
+          hidden={!filtersOpen}
           className="card search-filters"
           aria-label="Search filters"
           onSubmit={(e) => e.preventDefault()}

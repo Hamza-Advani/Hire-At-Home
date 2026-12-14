@@ -56,6 +56,28 @@ function BookingList({ title, bookings, viewer, reviewed, onChanged, empty }: {
 
 const ACTIVE = new Set(['requested', 'accepted'])
 
+/** Row of headline numbers at the top of a dashboard (Design Guide, sections 10 and 11). */
+function StatTiles({ items }: { items: Array<{ label: string; value: string | number }> }) {
+  return (
+    <ul className="stat-grid plain-list" data-testid="dashboard-stats">
+      {items.map((t) => (
+        <li key={t.label} className="stat-tile">
+          <span className="stat-value">{t.value}</span>
+          <span className="stat-label">{t.label}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function Account() {
+  return (
+    <div id="account" tabIndex={-1}>
+      <ProfileSettings />
+    </div>
+  )
+}
+
 function EmployerDashboard({ profile }: { profile: Profile }) {
   const bookings = useBookings(profile.id)
   const history = useAsync(
@@ -89,7 +111,20 @@ function EmployerDashboard({ profile }: { profile: Profile }) {
     (a, b) => Number(favourites.has(b.workerId)) - Number(favourites.has(a.workerId)),
   )
 
+  const toReview = all.filter((b) => b.status === 'completed' && !bookings.data?.reviewed.has(b.id)).length
+
   return (
+    <>
+    {bookings.data && (
+      <StatTiles
+        items={[
+          { label: 'Active bookings', value: all.filter((b) => ACTIVE.has(b.status)).length },
+          { label: 'Completed', value: all.filter((b) => b.status === 'completed').length },
+          { label: 'Workers hired', value: history.data?.workers.length ?? 0 },
+          { label: 'Reviews to write', value: toReview },
+        ]}
+      />
+    )}
     <div className="dashboard-layout">
       <div className="stack">
         {bookings.loading ? (
@@ -122,7 +157,7 @@ function EmployerDashboard({ profile }: { profile: Profile }) {
       </div>
 
       <aside className="stack">
-        <section className="card" aria-labelledby="rehire-heading">
+        <section className="card panel-sand" aria-labelledby="rehire-heading">
           <h2 id="rehire-heading">Hire again</h2>
           {favError && <Alert kind="error">{favError}</Alert>}
           {history.loading ? (
@@ -167,9 +202,10 @@ function EmployerDashboard({ profile }: { profile: Profile }) {
             <Link to="/search">Find new workers</Link>
           </p>
         </section>
-        <ProfileSettings />
+        <Account />
       </aside>
     </div>
+    </>
   )
 }
 
@@ -181,6 +217,17 @@ function WorkerDashboard({ profile }: { profile: Profile }) {
   const requests = all.filter((b) => b.status === 'requested')
 
   return (
+    <>
+    {bookings.data && (
+      <StatTiles
+        items={[
+          { label: 'Active jobs', value: all.filter((b) => b.status === 'accepted').length },
+          { label: 'New requests', value: requests.length },
+          { label: 'Completed jobs', value: all.filter((b) => b.status === 'completed').length },
+          { label: 'Available now', value: me.data?.isAvailable ? 'Yes' : 'No' },
+        ]}
+      />
+    )}
     <div className="dashboard-layout">
       <div className="stack">
         {me.data && !me.data.headline && (
@@ -221,12 +268,13 @@ function WorkerDashboard({ profile }: { profile: Profile }) {
         )}
       </div>
       <aside className="stack">
-        <ProfileSettings />
+        <Account />
         <p>
           <Link to={`/workers/${profile.id}`}>View your public profile</Link>
         </p>
       </aside>
     </div>
+    </>
   )
 }
 
@@ -263,7 +311,7 @@ export default function DashboardPage() {
               Open the admin panel
             </Link>
           </p>
-          <ProfileSettings />
+          <Account />
         </div>
       )}
     </div>
