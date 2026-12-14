@@ -109,6 +109,10 @@ export interface Booking {
   areaId: number | null
   createdAt: string
   isSample: boolean
+  /** 1 to 12 hours (default 4). */
+  durationHours: number
+  /** For /workers/<slug> links; null for older rows. */
+  workerSlug: string | null
 }
 
 export interface Profile {

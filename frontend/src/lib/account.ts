@@ -23,8 +23,9 @@ interface BookingRow {
   area_id: number | null
   created_at: string
   is_sample: boolean | null
+  duration_hours?: number | null
   employer: { full_name: string | null } | null
-  worker: { profile: { full_name: string | null } | null } | null
+  worker: { slug?: string | null; profile: { full_name: string | null } | null } | null
 }
 
 export function mapBookingRow(r: BookingRow): Booking {
@@ -41,12 +42,14 @@ export function mapBookingRow(r: BookingRow): Booking {
     areaId: r.area_id,
     createdAt: r.created_at,
     isSample: !!r.is_sample,
+    durationHours: r.duration_hours ?? 4,
+    workerSlug: r.worker?.slug ?? null,
   }
 }
 
 const BOOKING_SELECT =
-  'id, employer_id, worker_id, status, scheduled_for, notes, service_id, area_id, created_at, is_sample, ' +
-  'employer:profiles!employer_id(full_name), worker:worker_profiles!worker_id(profile:profiles(full_name))'
+  'id, employer_id, worker_id, status, scheduled_for, notes, service_id, area_id, created_at, is_sample, duration_hours, ' +
+  'employer:profiles!employer_id(full_name), worker:worker_profiles!worker_id(slug, profile:profiles(full_name))'
 
 /** Bookings the signed-in user is a party to (RLS filters the rest). */
 export async function listMyBookings(): Promise<Booking[]> {
@@ -164,7 +167,7 @@ export async function listMyReviewedBookingIds(userId: string): Promise<Set<stri
 }
 
 export async function submitReview(
-  input: { bookingId: string; rating: number; comment: string },
+  input: { bookingId: string; rating: number; comment: string; tags?: readonly string[] },
   captchaToken: string,
 ): Promise<void> {
   breadcrumb('review', 'review submitted', { bookingId: input.bookingId })
@@ -172,7 +175,16 @@ export async function submitReview(
     bookingId: input.bookingId,
     rating: input.rating,
     comment: input.comment.trim() || null,
+    tags: input.tags ?? [],
   })
+}
+
+/** A household's average rating from workers (household_rating; signed-in users only). */
+export async function getHouseholdRating(employerId: string): Promise<{ avg: number; count: number }> {
+  const { data, error } = await (await requireSupabase()).rpc('household_rating', { p_employer: employerId })
+  if (error) throw error
+  const row = ((data ?? []) as Array<{ rating_avg: number | string; rating_count: number }>)[0]
+  return { avg: Number(row?.rating_avg ?? 0), count: row?.rating_count ?? 0 }
 }
 
 /* ------------------------------------------------------------------ */
@@ -196,6 +208,9 @@ export interface MyWorkerProfile {
   areaId: number | null
   availability: AvailabilityWindow[]
   serviceAreas: ServiceAreaLink[]
+  ratingAvg: number
+  ratingCount: number
+  slug: string | null
 }
 
 export async function getMyWorkerProfile(userId: string): Promise<MyWorkerProfile | null> {
@@ -203,7 +218,7 @@ export async function getMyWorkerProfile(userId: string): Promise<MyWorkerProfil
   const [wp, av, sa] = await Promise.all([
     client
       .from('worker_profiles')
-      .select('headline, bio, hourly_rate, is_available, service_id, area_id')
+      .select('headline, bio, hourly_rate, is_available, service_id, area_id, rating_avg, rating_count, slug')
       .eq('id', userId)
       .maybeSingle(),
     client.from('availability').select('id, day, start_time, end_time').eq('worker_id', userId).order('day'),
@@ -227,6 +242,9 @@ export async function getMyWorkerProfile(userId: string): Promise<MyWorkerProfil
       endTime: String(a.end_time).slice(0, 5),
     })),
     serviceAreas: (sa.data ?? []).map((r) => ({ areaId: r.area_id, serviceId: r.service_id })),
+    ratingAvg: Number(wp.data.rating_avg ?? 0),
+    ratingCount: wp.data.rating_count ?? 0,
+    slug: (wp.data.slug as string | null) ?? null,
   }
 }
 

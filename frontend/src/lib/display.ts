@@ -33,3 +33,16 @@ export const STATUS_TEXT: Record<DisplayStatus, string> = {
   cancelled: 'Cancelled',
   reviewed: 'Reviewed',
 }
+
+/** "Tue, 15 Dec, 9:00 am" in Karachi time. */
+export function formatWhen(iso: string | null): string {
+  if (!iso) return 'Time not set'
+  return new Date(iso).toLocaleString('en-PK', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone: 'Asia/Karachi',
+  })
+}
