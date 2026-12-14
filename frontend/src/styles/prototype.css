@@ -1,0 +1,198 @@
+/* Components from docs/UIUX_Prototype.pdf (pages 2 to 9). */
+
+/* ---------- Status chips (Requested/Pending, Accepted, Completed, Declined, Reviewed) */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.chip::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.chip-plain::before { display: none; }
+.chip-pending { background: var(--chip-pending-bg); color: var(--chip-pending-fg); }
+.chip-accepted { background: var(--chip-accepted-bg); color: var(--chip-accepted-fg); }
+.chip-completed { background: var(--chip-completed-bg); color: var(--chip-completed-fg); }
+.chip-declined, .chip-cancelled { background: var(--chip-declined-bg); color: var(--chip-declined-fg); }
+.chip-reviewed { background: var(--chip-reviewed-bg); color: var(--chip-reviewed-fg); }
+
+/* ---------- Trust badges: only what was actually checked */
+.badge-trust {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge-phone { background: var(--teal-100); color: var(--chip-accepted-fg); }
+.badge-employer { background: var(--chip-reviewed-bg); color: var(--chip-reviewed-fg); }
+.badge-neutral { background: var(--slate-100); color: var(--slate-600); }
+.badge-row { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* ---------- Avatar (initials on a colour picked from the name) */
+.avatar {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  background: var(--primary);
+}
+.avatar-sm { width: 32px; height: 32px; font-size: 0.75rem; }
+.avatar-lg { width: 72px; height: 72px; font-size: 1.5rem; }
+.avatar-0 { background: linear-gradient(135deg, #14b8a6, #0f766e); }
+.avatar-1 { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+.avatar-2 { background: linear-gradient(135deg, #22c55e, #15803d); }
+.avatar-3 { background: linear-gradient(135deg, #a855f7, #6d28d9); }
+.avatar-4 { background: linear-gradient(135deg, #f43f5e, #be123c); }
+.avatar-5 { background: linear-gradient(135deg, #f59e0b, #b45309); }
+
+/* ---------- Stars */
+.stars { display: inline-flex; gap: 1px; color: var(--rating); }
+.stars .off { color: var(--slate-300); }
+
+/* ---------- Cards and panels */
+.card {
+  background: #fff;
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+}
+.panel-title { font-size: var(--font-size-lg); font-weight: 600; margin: 0 0 12px; }
+.eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--slate-500);
+}
+
+/* ---------- Search input with icon */
+.input-icon { position: relative; display: flex; align-items: center; }
+.input-icon > svg {
+  position: absolute;
+  left: 12px;
+  color: var(--slate-500);
+  pointer-events: none;
+}
+.input-icon input,
+.input-icon select { padding-left: 38px; width: 100%; }
+
+/* ---------- Masked phone */
+.phone-mask {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px dashed var(--slate-300);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.phone-mask.unlocked {
+  border-style: solid;
+  border-color: var(--accent);
+  background: var(--teal-50);
+  color: var(--primary-dark);
+}
+
+/* ---------- Landing */
+.landing-hero {
+  background: linear-gradient(135deg, var(--teal-50) 0%, #eff6ff 100%);
+  border-bottom: 1px solid var(--slate-200);
+  padding: 40px 0 48px;
+}
+.landing-hero .container { display: grid; gap: 32px; align-items: center; }
+@media (min-width: 1024px) { .landing-hero .container { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); } }
+.landing-hero h1 { font-size: var(--font-size-3xl); font-weight: 700; line-height: 1.15; margin: 12px 0; max-width: 18ch; }
+.landing-hero .lead { color: var(--slate-600); font-size: 0.9375rem; margin-bottom: 20px; }
+.hero-pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px;
+  border-radius: var(--radius-pill); background: var(--teal-100); color: var(--chip-accepted-fg);
+  font-size: 0.75rem; font-weight: 600;
+}
+.quick-search {
+  display: grid; gap: 8px; padding: 8px; background: #fff;
+  border: 1px solid var(--slate-200); border-radius: var(--radius-card); box-shadow: var(--shadow);
+}
+@media (min-width: 640px) { .quick-search { grid-template-columns: 1fr 1fr auto; align-items: center; } }
+.quick-search input, .quick-search select { border: 0; background: transparent; min-height: 44px; }
+.quick-search .divider { border-left: 1px solid var(--slate-200); }
+@media (max-width: 639px) { .quick-search .divider { border-left: 0; border-top: 1px solid var(--slate-200); } }
+.popular { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; color: var(--slate-600); font-size: 0.75rem; }
+.popular a {
+  display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: var(--radius-pill);
+  background: #fff; border: 1px solid var(--slate-200); color: var(--ink); text-decoration: none; font-weight: 500;
+}
+.popular a:hover { border-color: var(--accent); }
+.trust-panel { padding: 20px; }
+.trust-panel ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 14px; }
+.trust-panel li { display: flex; gap: 12px; align-items: flex-start; }
+.trust-panel li strong { display: block; font-weight: 600; }
+.trust-panel li small { color: var(--slate-600); }
+.icon-tile {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 10px; background: var(--teal-50); color: var(--primary);
+}
+.section-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+.section-row h2 { margin: 0; font-size: var(--font-size-lg); }
+.section-row a { font-weight: 600; text-decoration: none; }
+.category-grid-p { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
+@media (min-width: 640px) { .category-grid-p { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .category-grid-p { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.category-card {
+  display: flex; align-items: center; gap: 12px; padding: 14px; min-height: 72px; text-decoration: none; color: var(--ink);
+}
+.category-card:hover { border-color: var(--accent); color: var(--ink); }
+.category-card strong { display: block; font-weight: 600; }
+.category-card small { color: var(--slate-600); }
+.top-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); list-style: none; margin: 0; padding: 0; }
+@media (min-width: 640px) { .top-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .top-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.top-card { padding: 16px; display: grid; gap: 10px; color: var(--ink); text-decoration: none; height: 100%; }
+.top-card:hover { border-color: var(--accent); color: var(--ink); }
+.top-card .who { display: flex; gap: 12px; align-items: center; }
+.top-card .who strong { display: block; font-weight: 600; }
+.top-card .who small { color: var(--slate-600); }
+.rating-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.8125rem; }
+.rating-line b { font-weight: 700; }
+.sample-note {
+  display: flex; gap: 8px; align-items: flex-start; padding: 10px 14px; border-radius: var(--radius);
+  background: var(--chip-pending-bg); color: var(--chip-pending-fg); font-size: 0.8125rem;
+}
+
+/* ---------- Sign up: Household / Worker tiles */
+.role-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; border: 0; padding: 0; margin: 0 0 16px; }
+.role-choice legend { grid-column: 1 / -1; font-weight: 600; margin-bottom: 8px; padding: 0; }
+.role-choice .hint { grid-column: 1 / -1; margin: 0; }
+.role-tile {
+  position: relative; display: grid; gap: 2px; padding: 14px; min-height: 64px; cursor: pointer;
+  border: 1.5px solid var(--slate-200); border-radius: var(--radius); background: #fff;
+}
+.role-tile input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.role-tile:has(input:focus-visible) { box-shadow: var(--focus-ring); }
+.role-tile.selected { border-color: var(--primary); background: var(--teal-50); }
+.role-tile strong { color: var(--primary); }
+.role-tile small { color: var(--slate-600); }
+.btn-icon { padding: 0; width: 36px; min-height: 36px; }

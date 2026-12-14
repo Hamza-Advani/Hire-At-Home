@@ -1,51 +1,56 @@
-import { NavLink, useNavigate } from 'react-router'
+import { LogOut } from 'lucide-react'
+import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../lib/auth'
+import type { Role } from '../lib/types'
+import { Avatar } from './ui'
 
-/** Header links after "Find workers": Requests, Help, then the amber Account button (Design Guide header). */
+const ROLE_LABEL: Record<Role, string> = {
+  employer: 'Household',
+  worker: 'Worker',
+  admin: 'Admin',
+}
+
+/** Right side of the header: Log in / Sign up, or the signed-in person. */
 export function AccountNav() {
   const { session, profile, signOut } = useAuth()
   const navigate = useNavigate()
 
+  if (!session) {
+    return (
+      <div className="header-actions">
+        <Link className="btn btn-secondary btn-small btn-login" to="/signin">
+          Log in
+        </Link>
+        <Link className="btn btn-small" to="/signin?mode=signup">
+          Sign up
+        </Link>
+      </div>
+    )
+  }
+
+  const name = profile?.fullName?.trim() || 'Your account'
+  const home = profile?.role === 'admin' ? '/admin' : profile?.role === 'worker' ? '/worker/requests' : '/dashboard'
   return (
-    <>
-      <li>
-        <NavLink to={session ? '/dashboard' : '/signin'}>Requests</NavLink>
-      </li>
-      <li>
-        <NavLink to="/help">Help</NavLink>
-      </li>
-      {profile?.role === 'admin' && (
-        <li>
-          <NavLink to="/admin">Admin</NavLink>
-        </li>
-      )}
-      {session ? (
-        <>
-          <li>
-            <button
-              type="button"
-              className="link-button"
-              onClick={async () => {
-                await signOut()
-                navigate('/')
-              }}
-            >
-              Sign out
-            </button>
-          </li>
-          <li>
-            <NavLink className="account-button" to="/dashboard#account">
-              Account
-            </NavLink>
-          </li>
-        </>
-      ) : (
-        <li>
-          <NavLink className="account-button" to="/signin">
-            Sign in
-          </NavLink>
-        </li>
-      )}
-    </>
+    <div className="header-actions">
+      <Link className="header-user" to={home} aria-label={`${name}, ${profile ? ROLE_LABEL[profile.role] : ''} dashboard`}>
+        <Avatar name={name} size="sm" />
+        <span className="header-user-text">
+          <strong>{name}</strong>
+          {profile && <small>{ROLE_LABEL[profile.role]}</small>}
+        </span>
+      </Link>
+      <button
+        type="button"
+        className="btn btn-secondary btn-small btn-icon"
+        aria-label="Log out"
+        title="Log out"
+        onClick={async () => {
+          await signOut()
+          navigate('/')
+        }}
+      >
+        <LogOut size={16} aria-hidden="true" />
+      </button>
+    </div>
   )
 }

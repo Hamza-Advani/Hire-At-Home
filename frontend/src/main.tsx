@@ -4,11 +4,10 @@ import App from './App.tsx'
 import { CrashFallback } from './components/CrashFallback'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { captureError, initMonitoringWhenIdle } from './lib/monitoring'
-import '@fontsource/caladea/latin-700.css'
-import '@fontsource/carlito/latin-400.css'
-import '@fontsource/carlito/latin-700.css'
+import '@fontsource-variable/inter/wght.css'
 import './styles/global.css'
 import './styles/components.css'
+import './styles/prototype.css'
 
 initMonitoringWhenIdle()
 window.addEventListener('unhandledrejection', (e) => captureError(e.reason, { source: 'unhandledrejection' }))

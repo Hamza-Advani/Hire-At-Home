@@ -1,60 +1,86 @@
 /*
- * HireAtHome design tokens, taken from HireAtHome_Design_Guide.pdf section 2.
+ * HireAtHome design tokens, from docs/UIUX_Prototype.pdf page 2.
  * Pages never type a colour directly; they use these variables.
  *
- * Contrast (WCAG AA, 4.5:1 for body text):
- *   ink #22292b on white 14.6:1, on sand 13.6:1
- *   grey #6a7378 on white 4.9:1, on sand 4.6:1
- *   white on teal #0e4d54 10.0:1; ink on amber #e9a23b 7.6:1
- *   danger #b4442b on white 5.4:1
+ * Contrast (WCAG AA needs 4.5:1 for body text):
+ *   ink #0F172A on white 17.9:1; slate-600 #475569 on white 7.6:1
+ *   white on teal-700 #0F766E 5.5:1; teal-700 on white 5.5:1
+ *   blue-600 #2563EB on white 5.2:1; red-700 #B91C1C on red-50 5.9:1
+ *   chip text (amber-800, teal-800, blue-800, red-800, violet-800) on their
+ *   100 tints: all above 6:1
  */
 :root {
-  /* Palette */
-  --teal: #0e4d54;
-  --teal-dark: #0a3a3f;
-  --teal-light: #2f7a80;
-  --amber: #e9a23b;
-  --amber-dark: #d98f22;
-  --sand: #faf5ec;
-  --mist: #eef5f4;
-  --ink: #22292b;
-  --grey: #6a7378;
-  --danger: #b4442b;
+  /* Palette (prototype names) */
+  --primary: #0f766e; /* Teal 700 */
+  --primary-dark: #115e59; /* Teal 800, hover */
+  --accent: #14b8a6; /* Teal 500 */
+  --info: #2563eb; /* Blue 600 */
+  --ink: #0f172a; /* Slate 900 */
+  --rating: #f59e0b; /* Amber 500, stars only */
+  --surface: #f8fafc; /* Slate 50 */
 
-  /* Semantic names used across the app */
-  --color-primary: var(--teal);
-  --color-primary-hover: var(--teal-dark);
-  --color-primary-soft: var(--mist);
+  --slate-100: #f1f5f9;
+  --slate-200: #e2e8f0;
+  --slate-300: #cbd5e1;
+  --slate-500: #64748b;
+  --slate-600: #475569;
+  --teal-50: #f0fdfa;
+  --teal-100: #ccfbf1;
+
+  /* Status chips: Requested/Pending, Accepted, Completed, Declined, Reviewed */
+  --chip-pending-bg: #fef3c7;
+  --chip-pending-fg: #92400e;
+  --chip-accepted-bg: #ccfbf1;
+  --chip-accepted-fg: #115e59;
+  --chip-completed-bg: #dbeafe;
+  --chip-completed-fg: #1e40af;
+  --chip-declined-bg: #fee2e2;
+  --chip-declined-fg: #991b1b;
+  --chip-reviewed-bg: #ede9fe;
+  --chip-reviewed-fg: #5b21b6;
+
+  /* Older names used across the app, mapped onto the prototype palette. */
+  --teal: var(--primary);
+  --teal-dark: var(--primary-dark);
+  --teal-light: var(--accent);
+  --amber: var(--rating);
+  --amber-dark: #d97706;
+  --sand: var(--teal-50);
+  --mist: var(--slate-100);
+  --grey: var(--slate-600);
+  --danger: #b91c1c;
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-dark);
+  --color-primary-soft: var(--teal-50);
   --color-on-primary: #ffffff;
-
   --color-text: var(--ink);
-  --color-text-muted: var(--grey);
-  --color-border: #d9e0df;
-  --color-border-strong: #8d979b;
+  --color-text-muted: var(--slate-600);
+  --color-border: var(--slate-200);
+  --color-border-strong: var(--slate-300);
   --color-surface: #ffffff;
-  --color-bg: #ffffff;
-
-  --color-success: var(--teal);
-  --color-success-soft: var(--mist);
-  --color-warning: #6b4307; /* on amber-soft 8.1:1 */
-  --color-warning-soft: #fcefd9;
+  --color-bg: var(--surface);
+  --color-success: var(--primary);
+  --color-success-soft: var(--teal-50);
+  --color-warning: var(--chip-pending-fg);
+  --color-warning-soft: var(--chip-pending-bg);
   --color-danger: var(--danger);
-  --color-danger-soft: #f8e9e5;
+  --color-danger-soft: #fef2f2;
 
-  --focus-ring: 0 0 0 3px var(--amber);
+  --focus-ring: 0 0 0 3px #ffffff, 0 0 0 5px var(--info);
 
-  /* Type: Caladea for headings, Carlito for body (both self-hosted, OFL). */
-  --font-heading: 'Caladea', Cambria, Georgia, serif;
-  --font-sans: 'Carlito', Calibri, 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
-  --font-size-sm: 0.9375rem;
-  --font-size-base: 1.0625rem;
-  --font-size-lg: 1.1875rem;
-  --font-size-xl: 1.4rem;
-  --font-size-2xl: 1.6rem;
-  --font-size-3xl: clamp(1.9rem, 4.5vw, 2.6rem);
-  --line-height: 1.5;
+  /* Type: Inter. Display 30 Bold, Heading 18 Semibold, Body 13 Regular
+     (body is 14px below 1024px for legibility, DEV_LOG decision 32). */
+  --font-heading: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-sans: var(--font-heading);
+  --font-size-sm: 0.75rem; /* 12 */
+  --font-size-base: 0.875rem; /* 14 */
+  --font-size-lg: 1.125rem; /* 18 heading */
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.375rem;
+  --font-size-3xl: clamp(1.625rem, 4vw, 1.875rem); /* 30 display */
+  --line-height: 1.55;
 
-  /* Spacing steps 4, 8, 12, 16, 24 px (plus 32 and 48 for page rhythm) */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -63,12 +89,18 @@
   --space-6: 2rem;
   --space-7: 3rem;
 
-  /* Cards 3 mm radius, buttons fully rounded */
   --radius: 10px;
-  --radius-lg: 12px;
-  --radius-card: 12px;
+  --radius-lg: 14px;
+  --radius-card: 14px;
   --radius-pill: 999px;
-  --shadow: none;
+  --shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.06);
+  --shadow-raised: 0 8px 24px rgb(15 118 110 / 0.18);
   --max-width: 1200px;
   --gutter: 24px;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --font-size-base: 0.8125rem; /* 13 on desktop, as in the prototype */
+  }
 }

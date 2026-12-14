@@ -44,6 +44,14 @@ export default function App() {
                   </RequireAuth>
                 }
               />
+              <Route
+                path="/worker/requests"
+                element={
+                  <RequireAuth roles={['worker']}>
+                    <DashboardPage />
+                  </RequireAuth>
+                }
+              />
               <Route path="/complaints" element={<ComplaintsPage />} />
               <Route
                 path="/admin"

@@ -28,16 +28,30 @@ export default function HelpPage() {
             <strong>Review.</strong> After the job is marked complete, employer and worker each leave a review.
           </li>
         </ol>
+      </section>
+
+      <section id="for-workers" aria-labelledby="workers-heading" className="stack">
+        <h2 id="workers-heading">For workers</h2>
+        <ol>
+          <li>Sign up and choose <strong>Worker</strong>.</li>
+          <li>Build your profile: category, area, experience, skills and the days you are free.</li>
+          <li>Requests arrive in your inbox. Accept or decline each one; only you can answer your own requests.</li>
+          <li>Once you accept, the household&apos;s number is shared with you, and yours with them.</li>
+          <li>After the job, rate the household too. Workers can see how a household treats its staff.</li>
+        </ol>
         <p>
-          <strong>Workers:</strong> sign up as a worker, complete your profile from your dashboard, and turn on
-          &ldquo;Available now&rdquo; to appear first in search.
+          <a className="btn" href="/signin?mode=signup&amp;role=worker">
+            Sign up as a worker
+          </a>
         </p>
       </section>
 
-      <section id="trust-and-safety" aria-labelledby="trust-heading" className="stack">
-        <h2 id="trust-heading">Trust and safety</h2>
+      <section id="safety" aria-labelledby="trust-heading" className="stack">
+        <h2 id="trust-heading">Safety</h2>
         <ul>
-          <li>Phone numbers stay private until a booking is accepted.</li>
+          <li>Phone numbers never appear in search results, and stay masked until the worker accepts your request.</li>
+          <li>Your full address is shared only inside a confirmed booking.</li>
+          <li>&ldquo;Phone verified&rdquo; means our team checked the number. &ldquo;Employer confirmed&rdquo; counts households with a completed booking. We never claim ID checks.</li>
           <li>Only people who completed a booking together can review each other, once per booking.</li>
           <li>Anyone signed in can report a review. Our team reviews every report and records each decision.</li>
           <li>Accounts that break the rules can be suspended. Suspended workers do not appear in search.</li>

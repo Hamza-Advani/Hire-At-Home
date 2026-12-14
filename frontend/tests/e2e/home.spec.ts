@@ -2,18 +2,33 @@ import { expect, test } from '@playwright/test'
 import { trackConsoleErrors } from './helpers'
 
 test.describe('home page', () => {
-  test('loads with a heading, quick search and services', async ({ page }) => {
+  test('matches the prototype: hero, quick search, categories with counts, top-rated and trust panel', async ({ page }) => {
     const errors = trackConsoleErrors(page)
     await page.goto('/')
     await expect(page).toHaveTitle(/HireAtHome/)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Find trusted workers, for any task')
-    await expect(page.getByLabel('What work do you need?')).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Trusted home help in Karachi, booked with confidence.')
+    await expect(page.getByLabel('What do you need?')).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Browse by category' })).toBeVisible()
-    for (const c of ['Home', 'Transport', 'Repairs', 'Business', 'Events']) {
-      await expect(page.locator('.category-grid').getByRole('link', { name: c, exact: true })).toBeVisible()
+    for (const c of ['Maid', 'Driver', 'Cook', 'Nanny', 'Skilled', 'Cleaner']) {
+      await expect(page.locator('.category-grid-p').getByRole('link', { name: new RegExp(`^${c}`) })).toBeVisible()
     }
-    await expect(page.getByRole('heading', { name: 'Top workers near you' })).toBeVisible()
+    await expect(page.getByTestId('category-count').first()).toHaveText(/^[1-9][0-9]* workers$/)
+    await expect(page.getByTestId('top-worker')).toHaveCount(4)
+    await expect(page.getByRole('heading', { name: 'Why families trust us' })).toBeVisible()
+    const nav = page.getByRole('navigation', { name: 'Main' })
+    if (await nav.isVisible()) {
+      for (const l of ['Find workers', 'How it works', 'For workers', 'Safety']) {
+        await expect(nav.getByRole('link', { name: l })).toBeVisible()
+      }
+    }
     expect(errors).toEqual([])
+  })
+
+  test('quick search turns a category name into the category filter', async ({ page }) => {
+    await page.goto('/')
+    await page.getByLabel('What do you need?').fill('Maid')
+    await page.getByRole('button', { name: 'Search', exact: true }).click()
+    await expect(page).toHaveURL(/category=maid/)
   })
 
   test('has no WhatsApp links or demo wording', async ({ page }) => {

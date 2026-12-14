@@ -29,9 +29,10 @@ h1,
 h2,
 h3 {
   font-family: var(--font-heading);
-  font-weight: 700;
-  color: var(--teal);
-  line-height: 1.2;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
   margin: 0 0 var(--space-3);
 }
 h1 {
@@ -113,10 +114,13 @@ a:hover {
   }
 }
 
-/* Header: teal bar (Design Guide, every screen) */
+/* Header (prototype: white bar, centred nav, Log in / Sign up) */
 .site-header {
-  background: var(--teal);
-  color: #fff;
+  background: #fff;
+  border-bottom: 1px solid var(--slate-200);
+  position: sticky;
+  top: 0;
+  z-index: 40;
 }
 .site-header .container {
   display: flex;
@@ -126,90 +130,95 @@ a:hover {
   min-height: 4rem;
 }
 .brand {
-  font-family: var(--font-heading);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   font-weight: 700;
-  font-size: 1.5rem;
-  color: #fff;
+  font-size: 1.125rem;
+  color: var(--ink);
   text-decoration: none;
   white-space: nowrap;
 }
-.brand span {
-  color: var(--amber);
-}
 .brand:hover {
+  color: var(--ink);
+}
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
   color: #fff;
+  background: linear-gradient(135deg, var(--accent), var(--info));
 }
 .site-nav ul {
   display: flex;
   align-items: center;
-  gap: var(--space-2) var(--space-5);
+  gap: var(--space-1) var(--space-5);
   list-style: none;
   margin: 0;
   padding: 0;
 }
-.site-nav a,
-.site-nav .link-button {
-  color: #fff;
+.site-nav a {
+  color: var(--slate-600);
   text-decoration: none;
-  padding: var(--space-2) 0;
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
 }
-.site-nav a:hover,
-.site-nav .link-button:hover {
-  color: #fff;
-  text-decoration: underline;
+.site-nav a:hover {
+  color: var(--ink);
 }
 .site-nav a[aria-current='page'] {
-  font-weight: 700;
-  text-decoration: underline;
-  text-decoration-color: var(--amber);
-  text-decoration-thickness: 3px;
-  text-underline-offset: 8px;
+  color: var(--primary);
+  font-weight: 600;
 }
-.site-nav a.account-button,
-.header-account {
-  background: var(--amber);
-  color: var(--ink);
-  border-radius: var(--radius-pill);
-  padding: 0 var(--space-5);
-  font-weight: 700;
-  text-decoration: none;
-  min-height: 44px;
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.header-user {
   display: inline-flex;
   align-items: center;
-}
-.site-nav a.account-button:hover,
-.header-account:hover {
-  background: var(--amber-dark);
-  color: var(--ink);
+  gap: 10px;
   text-decoration: none;
+  color: var(--ink);
+  min-height: 44px;
 }
-.header-account {
-  display: none;
+.header-user small {
+  display: block;
+  color: var(--slate-500);
+  font-size: 0.75rem;
+  line-height: 1.2;
 }
-@media (max-width: 719px) {
-  .site-nav {
+.header-user strong {
+  display: block;
+  font-weight: 600;
+  line-height: 1.2;
+}
+@media (max-width: 899px) {
+  .site-nav,
+  .header-user .header-user-text,
+  .header-actions .btn-login {
     display: none;
-  }
-  .header-account {
-    display: inline-flex;
   }
 }
 
-/* Phone: bottom tab bar with Home, Search, Requests and Profile. */
+/* Phone: bottom tab bar with Home, Search, Bookings and Profile. */
 .tab-bar {
   display: none;
 }
-@media (max-width: 719px) {
+@media (max-width: 767px) {
   .tab-bar {
     display: block;
     position: fixed;
     inset: auto 0 0 0;
     z-index: 50;
     background: #fff;
-    border-top: 1px solid var(--color-border);
+    border-top: 1px solid var(--slate-200);
     padding-bottom: env(safe-area-inset-bottom);
   }
   .tab-bar ul {
@@ -221,17 +230,19 @@ a:hover {
   }
   .tab-bar a {
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 2px;
     min-height: 56px;
-    color: var(--grey);
+    color: var(--slate-500);
     text-decoration: none;
-    font-weight: 700;
-    font-size: 0.875rem;
+    font-weight: 500;
+    font-size: 0.6875rem;
   }
   .tab-bar a[aria-current='page'] {
-    color: var(--teal);
-    box-shadow: inset 0 3px 0 var(--teal);
+    color: var(--primary);
+    font-weight: 600;
   }
   body {
     padding-bottom: 64px;
@@ -247,15 +258,15 @@ main {
 }
 
 .site-footer {
-  background: var(--sand);
-  color: var(--ink);
-  border-top: 3px solid var(--amber);
+  background: #fff;
+  color: var(--slate-600);
+  border-top: 1px solid var(--slate-200);
   padding: var(--space-6) 0;
   font-size: var(--font-size-sm);
 }
 .site-footer a {
-  color: var(--teal);
-  font-weight: 700;
+  color: var(--ink);
+  font-weight: 500;
 }
 .site-footer ul {
   list-style: none;
@@ -274,10 +285,10 @@ main {
   gap: var(--space-2);
   min-height: 2.75rem;
   padding: var(--space-2) var(--space-5);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius);
   border: 1px solid transparent;
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
   cursor: pointer;
   background: var(--color-primary);
@@ -294,20 +305,34 @@ main {
   color: #4f585c;
   cursor: not-allowed;
 }
+.btn {
+  box-shadow: var(--shadow);
+}
 .btn-secondary {
-  background: var(--color-surface);
-  color: var(--color-primary);
-  border-color: var(--color-primary);
+  background: #fff;
+  color: var(--ink);
+  border-color: var(--slate-300);
 }
 .btn-secondary:hover {
-  background: var(--color-primary-soft);
-  color: var(--color-primary-hover);
+  background: var(--surface);
+  color: var(--ink);
+}
+/* Decline: red tint (prototype components). */
+.btn-decline {
+  background: #fef2f2;
+  color: var(--danger);
+  border-color: #fecaca;
+  box-shadow: none;
+}
+.btn-decline:hover {
+  background: #fee2e2;
+  color: #991b1b;
 }
 .btn-danger {
   background: var(--color-danger);
 }
 .btn-danger:hover {
-  background: #7d1013;
+  background: #991b1b;
 }
 .btn-small {
   min-height: 2.25rem;

@@ -93,6 +93,10 @@ Source of truth: `docs/UIUX_Prototype.pdf` (v1.0, 10 pages). It replaces the ear
 30. **No staged merge conflict.** The brief asks for one resolved merge conflict in history. One will be resolved and described in a PR only if it happens for real; creating one on purpose would misrepresent the history.
 31. **Teammate work.** Taha Khurram has Write access but no branches, commits or PRs (checked 2026-12-14). Nothing is written under his name. Branches below marked *Taha* are reserved for him; if he has not opened them, Hamza's branch does the work and REPORT.md says so.
 
+32. **Body text is 14px below 1024px, 13px on desktop.** The prototype's 13px body is drawn at desktop width; on phones 13px fails comfortable reading for many users, so the tokens step up one pixel. Display (30 Bold) and Heading (18 Semibold) follow the prototype exactly.
+33. **Inter is self-hosted** (`@fontsource-variable/inter`, OFL-1.1) so the CSP keeps `font-src 'self'` and no request goes to a font CDN. Icons come from `lucide-react` (ISC), tree-shaken per icon.
+34. **Prototype URLs, old links kept.** Search reads `?category=` (prototype) and still accepts `?service=`. Sign-up is `/signin?mode=signup`, with `&role=worker` preselecting Worker. `/worker/requests` is the worker's home; it shows the shared dashboard until `feat/ui-dashboards` lands.
+
 ### Branch ownership
 
 | Branch | Owner |
