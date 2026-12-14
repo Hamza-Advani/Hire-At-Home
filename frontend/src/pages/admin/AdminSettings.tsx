@@ -2,7 +2,17 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { Alert } from '../../components/Status'
 import { ZONES } from '../../data/areas'
-import { adminAddArea, adminAddService, adminDeleteArea, adminDeleteService, slugify } from '../../lib/admin'
+import { CategoryIcon } from '../../components/ui'
+import {
+  adminAddArea,
+  adminAddService,
+  adminDeleteArea,
+  adminDeleteService,
+  adminUpdateService,
+  ICON_KEYS,
+  slugify,
+} from '../../lib/admin'
+import type { ServiceRef } from '../../lib/types'
 import { useAuth } from '../../lib/auth'
 import { friendlyError } from '../../lib/errors'
 import { invalidateReferenceData, useReferenceData } from '../../lib/useReferenceData'
@@ -96,6 +106,95 @@ function AreasTab() {
   )
 }
 
+/** One editable category: name, icon, shown or hidden, and position. Saved changes are logged by a trigger. */
+function CategoryRow({
+  service,
+  onSaved,
+  onError,
+  onDelete,
+}: {
+  service: ServiceRef
+  onSaved: (text: string) => void
+  onError: (text: string) => void
+  onDelete: () => void
+}) {
+  const [name, setName] = useState(service.name)
+  const [iconKey, setIconKey] = useState(service.iconKey ?? 'wrench')
+  const [isActive, setIsActive] = useState(service.isActive !== false)
+  const [sortOrder, setSortOrder] = useState(String(service.sortOrder ?? 100))
+  const [busy, setBusy] = useState(false)
+  const id = `cat-${service.id}`
+  const changed =
+    name.trim() !== service.name ||
+    iconKey !== (service.iconKey ?? 'wrench') ||
+    isActive !== (service.isActive !== false) ||
+    Number(sortOrder) !== (service.sortOrder ?? 100)
+
+  async function save(e: FormEvent) {
+    e.preventDefault()
+    const order = Number(sortOrder)
+    if (name.trim().length < 2 || name.trim().length > 40) return onError('Category name must be 2 to 40 characters.')
+    if (!Number.isInteger(order) || order < 0 || order > 999) return onError('Order must be a whole number from 0 to 999.')
+    setBusy(true)
+    try {
+      await adminUpdateService(service.id, { name, iconKey, isActive, sortOrder: order })
+      invalidateReferenceData()
+      onSaved(`Saved ${name.trim()}.`)
+    } catch (err) {
+      onError(friendlyError(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <li>
+      <form className="category-row" onSubmit={save} aria-label={`Edit ${service.name}`} data-testid="category-row">
+        <span className="icon-tile">
+          <CategoryIcon iconKey={iconKey} />
+        </span>
+        <div className="field">
+          <label htmlFor={`${id}-name`}>Name</label>
+          <input id={`${id}-name`} type="text" maxLength={40} value={name} onChange={(e) => setName(e.target.value)} />
+        </div>
+        <div className="field">
+          <label htmlFor={`${id}-icon`}>Icon</label>
+          <select id={`${id}-icon`} value={iconKey} onChange={(e) => setIconKey(e.target.value)}>
+            {ICON_KEYS.map((k) => (
+              <option key={k} value={k}>
+                {k}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor={`${id}-order`}>Order</label>
+          <input
+            id={`${id}-order`}
+            type="number"
+            min={0}
+            max={999}
+            value={sortOrder}
+            onChange={(e) => setSortOrder(e.target.value)}
+          />
+        </div>
+        <label className="checkbox">
+          <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
+          Shown
+        </label>
+        <span className="btn-row">
+          <button type="submit" className="btn btn-small" disabled={busy || !changed}>
+            {busy ? 'Saving…' : 'Save'}
+          </button>
+          <button type="button" className="btn btn-small btn-decline" onClick={onDelete} aria-label={`Delete ${service.name}`}>
+            Delete
+          </button>
+        </span>
+      </form>
+    </li>
+  )
+}
+
 function ServicesTab() {
   const { services } = useReferenceData()
   const [name, setName] = useState('')
@@ -146,16 +245,18 @@ function ServicesTab() {
         </div>
         <button type="submit" className="btn btn-small">Add service</button>
       </form>
-      <ul className="admin-list">
+      <p className="small muted">
+        Hidden categories stay on existing profiles and bookings but are not offered in search or on the home page.
+      </p>
+      <ul className="plain-list stack-sm">
         {services.map((s) => (
-          <li key={s.id}>
-            <span>
-              <strong>{s.name}</strong> <span className="muted small">/{s.slug}</span>
-            </span>
-            <button type="button" className="btn btn-small btn-secondary" onClick={() => remove(s.id, s.name)} aria-label={`Delete ${s.name}`}>
-              Delete
-            </button>
-          </li>
+          <CategoryRow
+            key={`${s.id}-${s.name}-${s.iconKey}-${s.isActive}-${s.sortOrder}`}
+            service={s}
+            onSaved={(text) => setMsg({ kind: 'success', text })}
+            onError={(text) => setMsg({ kind: 'error', text })}
+            onDelete={() => remove(s.id, s.name)}
+          />
         ))}
       </ul>
     </div>
@@ -167,7 +268,7 @@ export default function AdminSettings() {
   const navigate = useNavigate()
   return (
     <div className="stack-lg">
-      <h1>Settings</h1>
+      <h1>Categories and areas</h1>
       <section className="card stack" aria-labelledby="me-h">
         <h2 id="me-h">Your admin account</h2>
         <dl className="kv">
@@ -198,7 +299,7 @@ export default function AdminSettings() {
         </div>
       </section>
       <section aria-labelledby="services-h" className="stack">
-        <h2 id="services-h">Service categories</h2>
+        <h2 id="services-h">Categories</h2>
         <ServicesTab />
       </section>
       <section aria-labelledby="areas-h" className="stack">

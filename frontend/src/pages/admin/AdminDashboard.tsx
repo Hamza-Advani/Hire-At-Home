@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { adminGetStats, adminListAuditLog, describeAction, type AdminStats } from '../../lib/admin'
+import { adminGetStats, adminListAuditLog, adminSampleStats, describeAction, type AdminStats } from '../../lib/admin'
 import { useAsync } from '../../lib/useAsync'
 import { ErrorPanel, fmtDateTime, SkeletonRows } from './shared'
 
@@ -51,11 +51,21 @@ function BookingsChart({ days }: { days: AdminStats['bookingsPerDay'] }) {
 export default function AdminDashboard() {
   const stats = useAsync(adminGetStats, [])
   const log = useAsync(() => adminListAuditLog(5), [])
+  const sample = useAsync(adminSampleStats, [])
   const s = stats.data
 
   return (
     <div className="stack-lg">
-      <h1>Dashboard</h1>
+      <h1>Overview</h1>
+      {sample.data && sample.data.workers > 0 && (
+        <p className="sample-note" data-testid="overview-sample">
+          <span>
+            {sample.data.workers} sample workers, {sample.data.bookings} sample bookings and {sample.data.reviews} sample
+            reviews are {sample.data.showSampleData ? 'shown' : 'hidden'}.{' '}
+            <Link to="/admin/sample-data">Manage sample data</Link>
+          </span>
+        </p>
+      )}
       {stats.error && <ErrorPanel message={stats.error} onRetry={stats.reload} />}
       {stats.loading && <SkeletonRows rows={2} />}
       {s && (

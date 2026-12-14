@@ -301,3 +301,137 @@ export function slugify(name: string): string {
     .replace(/^-+|-+$/g, '')
     .slice(0, 40)
 }
+
+/* ------------------------------------------------------------------ */
+/* Categories (prototype: icon, active, order)                         */
+/* ------------------------------------------------------------------ */
+
+export const ICON_KEYS = [
+  'broom', 'car', 'pot', 'baby', 'wrench', 'sparkles', 'leaf', 'shirt', 'heart', 'bolt', 'droplet', 'hammer', 'brush', 'snowflake',
+] as const
+
+/** Edit a category. The services_audit trigger writes the activity-log row. */
+export async function adminUpdateService(
+  id: number,
+  patch: { name?: string; iconKey?: string; isActive?: boolean; sortOrder?: number },
+): Promise<void> {
+  breadcrumb('admin', 'category updated', { id })
+  const row: Record<string, unknown> = {}
+  if (patch.name !== undefined) row.name = patch.name.trim()
+  if (patch.iconKey !== undefined) row.icon_key = patch.iconKey
+  if (patch.isActive !== undefined) row.is_active = patch.isActive
+  if (patch.sortOrder !== undefined) row.sort_order = patch.sortOrder
+  const { error } = await (await requireSupabase()).from('services').update(row).eq('id', id)
+  if (error) throw error
+}
+
+/* ------------------------------------------------------------------ */
+/* Workers: phone badge, hide, sample flag                             */
+/* ------------------------------------------------------------------ */
+
+export interface AdminWorker {
+  id: string
+  fullName: string
+  slug: string | null
+  serviceId: number | null
+  areaId: number | null
+  ratingAvg: number
+  ratingCount: number
+  phoneVerified: boolean
+  isHidden: boolean
+  isSample: boolean
+}
+
+export async function adminListWorkers(): Promise<AdminWorker[]> {
+  const { data, error } = await (await requireSupabase())
+    .from('worker_profiles')
+    .select('id, slug, service_id, area_id, rating_avg, rating_count, phone_verified, is_hidden, is_sample, profile:profiles(full_name)')
+    .order('rating_avg', { ascending: false })
+    .limit(500)
+  if (error) throw error
+  type Row = {
+    id: string
+    slug: string | null
+    service_id: number | null
+    area_id: number | null
+    rating_avg: number | string | null
+    rating_count: number | null
+    phone_verified: boolean | null
+    is_hidden: boolean | null
+    is_sample: boolean | null
+    profile: { full_name: string | null } | null
+  }
+  return ((data ?? []) as unknown as Row[]).map((r) => ({
+    id: r.id,
+    fullName: r.profile?.full_name ?? 'Unnamed worker',
+    slug: r.slug,
+    serviceId: r.service_id,
+    areaId: r.area_id,
+    ratingAvg: Number(r.rating_avg ?? 0),
+    ratingCount: r.rating_count ?? 0,
+    phoneVerified: !!r.phone_verified,
+    isHidden: !!r.is_hidden,
+    isSample: !!r.is_sample,
+  }))
+}
+
+/** null leaves a flag unchanged. Each change is logged by admin_set_worker_flags. */
+export async function adminSetWorkerFlags(
+  workerId: string,
+  flags: { phoneVerified?: boolean; hidden?: boolean; isSample?: boolean },
+  reason: string,
+): Promise<void> {
+  breadcrumb('admin', 'worker flags', { workerId })
+  const { error } = await (await requireSupabase()).rpc('admin_set_worker_flags', {
+    p_worker: workerId,
+    p_phone_verified: flags.phoneVerified ?? null,
+    p_hidden: flags.hidden ?? null,
+    p_is_sample: flags.isSample ?? null,
+    p_reason: reason,
+  })
+  if (error) throw error
+}
+
+/* ------------------------------------------------------------------ */
+/* Sample data                                                         */
+/* ------------------------------------------------------------------ */
+
+export interface SampleStats {
+  showSampleData: boolean
+  workers: number
+  people: number
+  bookings: number
+  reviews: number
+}
+
+export async function adminSampleStats(): Promise<SampleStats> {
+  const { data, error } = await (await requireSupabase()).rpc('admin_sample_stats')
+  if (error) throw error
+  const s = (data ?? {}) as Record<string, number | boolean>
+  return {
+    showSampleData: !!s.show_sample_data,
+    workers: Number(s.sample_workers ?? 0),
+    people: Number(s.sample_people ?? 0),
+    bookings: Number(s.sample_bookings ?? 0),
+    reviews: Number(s.sample_reviews ?? 0),
+  }
+}
+
+export async function adminSetSampleVisibility(show: boolean, reason: string): Promise<void> {
+  breadcrumb('admin', 'sample visibility', { show })
+  const { error } = await (await requireSupabase()).rpc('admin_set_sample_visibility', { p_show: show, p_reason: reason })
+  if (error) throw error
+}
+
+/** The phrase the database requires before deleting sample rows. */
+export const REMOVE_SAMPLE_PHRASE = 'REMOVE SAMPLE DATA'
+
+export async function adminRemoveSampleData(confirm: string, reason: string): Promise<Record<string, number>> {
+  breadcrumb('admin', 'remove sample data')
+  const { data, error } = await (await requireSupabase()).rpc('admin_remove_sample_data', {
+    p_confirm: confirm,
+    p_reason: reason,
+  })
+  if (error) throw error
+  return (data ?? {}) as Record<string, number>
+}
