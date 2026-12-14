@@ -34,6 +34,16 @@ export function Alert({
   )
 }
 
+/** One line explaining the "Sample" badge, shown wherever sample workers are listed. */
+export function SampleNotice() {
+  return (
+    <p className="sample-note" data-testid="sample-notice">
+      Profiles marked <strong>Sample</strong> are fictional examples, not real workers. They will be removed before real
+      users join.
+    </p>
+  )
+}
+
 export function SampleBadge() {
   return (
     <span className="badge badge-sample" title="Sample profile for demonstration. It will be removed before launch.">
