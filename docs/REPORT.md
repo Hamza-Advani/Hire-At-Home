@@ -112,3 +112,71 @@ The Supabase CLI here was **not logged in**, and there was **no `.env.local` wit
 
 - `DEV_LOG.md`: environment check, 26 decisions, 12 bugs found and fixed, unconfirmed items.
 - `README.md`: setup, environment variable names, tests, admin sign-in, SEO.
+
+## Team contributions
+
+Checked on 2026-12-14 from `git log` and GitHub's contributors list for [Hamza-Advani/Hire-At-Home](https://github.com/Hamza-Advani/Hire-At-Home/graphs/contributors).
+
+| Developer | GitHub | Commits | Pull requests |
+|---|---|---|---|
+| Muhammad Hamza (032) | [Hamza-Advani](https://github.com/Hamza-Advani) | 31 | 23 |
+| Taha Khurram (020) | [tahakhurram707889](https://github.com/tahakhurram707889) | 0 | 0 |
+
+**Taha's contributions are pending.** He has no commits or pull requests in this repository yet. He is requested as reviewer on PRs #22 and #23, but has not reviewed them yet. No commit has been written, amended or re-authored under his name, and history has not been rewritten.
+
+Commits marked *AI-assisted* carry a `Co-Authored-By: Claude` trailer: Hamza wrote them with help from Claude Code. Review comments by Claude on the PRs are labelled "AI-assisted review" and are not human reviews.
+
+### How Taha adds his own work
+
+1. Accept the collaborator invite for `Hamza-Advani/Hire-At-Home` (or fork the repository).
+2. Set Git to use **your own** name and the email on your GitHub account, so GitHub credits you:
+   ```sh
+   git config --global user.name "Taha Khurram"
+   git config --global user.email "<the email on your GitHub account>"
+   ```
+3. Clone the repository, install, and create a branch:
+   ```sh
+   git clone https://github.com/Hamza-Advani/Hire-At-Home.git
+   cd Hire-At-Home && npm ci
+   git checkout -b feat/<short-name>
+   ```
+4. Make your change. Then check it: `npm run lint && npm run typecheck && npm test`.
+5. Commit and push: `git add -A && git commit -m "feat: <what you did>" && git push -u origin feat/<short-name>`.
+6. Open a pull request into `main` on GitHub and request a review from @Hamza-Advani. Do not push to `main` directly. Merge only after CI passes.
+7. Reviewing counts too: open PRs #22 and #23, read the changes, and leave your own review.
+
+### Every commit and its author
+
+| Commit | Date | Author | Message | AI-assisted |
+|---|---|---|---|---|
+| `a2c28f3` | 2026-10-30 | Hamza Advani | Initial commit | no |
+| `a6c57df` | 2026-12-09 | Hamza Advani | chore: scaffold project, tooling and CI (#1) | yes |
+| `7840b6c` | 2026-12-09 | Hamza Advani | feat(db): schema, reference data, RLS and business-rule functions (#2) | yes |
+| `8aec713` | 2026-12-09 | Hamza Advani | feat(auth): Supabase auth config and turnstile-verify Edge Function (#3) | yes |
+| `83789e8` | 2026-12-09 | Hamza Advani | feat(ui): design system, layout, home page and WhatsApp contact (#4) | yes |
+| `7b19483` | 2026-12-09 | Hamza Advani | feat(search): worker search with filters, map and sample data (#5) | yes |
+| `e623a19` | 2026-12-09 | Hamza Advani | feat(profile): public worker profile with availability and reviews (#6) | yes |
+| `8e45273` | 2026-12-09 | Hamza Advani | feat(auth): email OTP sign-in with Turnstile, roles and route guard (#7) | yes |
+| `2b5fa2c` | 2026-12-09 | Hamza Advani | feat(booking): booking request flow with Turnstile and rate limit (#8) | yes |
+| `3176cd9` | 2026-12-09 | Hamza Advani | feat(dashboard): employer and worker dashboards with reviews, rehire and schedule (#9) | yes |
+| `5825512` | 2026-12-09 | Hamza Advani | feat(admin): complaints page and admin panel (#10) | yes |
+| `73daad5` | 2026-12-09 | Hamza Advani | feat(legal): privacy and terms drafts, robots.txt and sitemap (#11) | yes |
+| `866a1ea` | 2026-12-09 | Hamza Advani | chore(security): CSP and security headers in vercel.json (#12) | yes |
+| `7ae14eb` | 2026-12-09 | Hamza Advani | feat(seed): idempotent sample data and admin seed script (#13) | yes |
+| `8ec339b` | 2026-12-09 | Hamza Advani | fix(map): stop Leaflet animations before unmounting (#14) | yes |
+| `ce434e4` | 2026-12-09 | Hamza Advani | fix(perf): stop footer layout shift while routes load (#15) | yes |
+| `314a66e` | 2026-12-09 | Hamza Advani | Document SEO setup and add the CI badge to the README | yes |
+| `60249b3` | 2026-12-09 | Hamza Advani | Correct which pages are noindex | yes |
+| `29a43f0` | 2026-12-09 | Hamza Advani | Write the project README (#16) | yes |
+| `e835b4c` | 2026-12-09 | Hamza Advani | Merge main into docs/readme-seo and resolve README conflict | yes |
+| `5445872` | 2026-12-09 | Hamza Advani | Merge pull request #17 from Hamza-Advani/docs/readme-seo | no |
+| `8b7e877` | 2026-12-09 | Hamza Advani | Start Sentry a few seconds after page load (#18) | yes |
+| `c532667` | 2026-12-09 | Hamza Advani | docs: completion report (#19) | yes |
+| `8627f15` | 2026-12-13 | Hamza Advani | refactor: separate frontend, backend and docs into their own folders | yes |
+| `ac29e53` | 2026-12-13 | Hamza Advani | Merge pull request #20 from Hamza-Advani/refactor/frontend-backend-structure | no |
+| `b21a5d6` | 2026-12-13 | Hamza Advani | fix: remove demo mode and WhatsApp from production | yes |
+| `2d61bd4` | 2026-12-13 | Hamza Advani | Merge pull request #21 from Hamza-Advani/fix/production-demo-mode | no |
+| `f21e654` | 2026-12-13 | Hamza Advani | feat: admin console with moderation, suspension and activity log | yes |
+| `3f5907f` | 2026-12-14 | Hamza Advani | Merge pull request #22 from Hamza-Advani/feat/admin-console | no |
+| `45b7bc4` | 2026-12-14 | Hamza Advani | feat: design guide UI: teal and amber palette, Caladea/Carlito, new header, home, search and cards | yes |
+| `42188c7` | 2026-12-14 | Hamza Advani | Merge pull request #23 from Hamza-Advani/feat/design-guide-ui | no |
