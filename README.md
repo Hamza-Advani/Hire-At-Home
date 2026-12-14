@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Hamza-Advani/Hire-At-Home/actions/workflows/ci.yml/badge.svg)](https://github.com/Hamza-Advani/Hire-At-Home/actions/workflows/ci.yml)
 
-Book trusted home workers in **Karachi**: cooks, drivers, nannies, repair workers, house help, and shop or office helpers. Employers search by zone and area, compare ratings and availability, and send a booking request. A worker's phone number is shared only after they accept.
+Book trusted home workers in **Karachi** across 14 categories: maids, drivers, cooks, nannies, cleaners, gardeners, laundry, elder care, electricians, plumbers, carpenters, painters, AC technicians and skilled handymen. Households search by area, compare ratings, reviews and availability, and send a booking request for a time slot. A worker's phone number is shared only after they accept.
 
 A semester project for **CS-102 Web Technologies**, GU-Tech (Al-Ghazali University).
 
@@ -10,7 +10,7 @@ A semester project for **CS-102 Web Technologies**, GU-Tech (Al-Ghazali Universi
 - **Repository:** https://github.com/Hamza-Advani/Hire-At-Home
 - **Owner's GitHub profile:** https://github.com/Hamza-Advani
 
-> **Sample data notice.** Worker profiles and reviews marked **Sample** are fictional. They use fake `0399` phone numbers and `example.com` emails, and are removed before real users join (`supabase/scripts/remove_sample_data.sql`).
+> **Sample data notice.** The 60 worker profiles, bookings and reviews marked **Sample** are fictional. They use fake `0399` phone numbers and `example.com` emails, and are removed before real users join. An admin can hide or remove them from the **Sample data** tab in `/admin`. The owner can also run `npm run seed -- --remove` (also deletes the sample sign-in accounts) or `backend/supabase/scripts/remove_sample_data.sql`.
 
 ## Team
 
@@ -23,49 +23,55 @@ A semester project for **CS-102 Web Technologies**, GU-Tech (Al-Ghazali Universi
 
 ## Features
 
-1. Email one-time-code sign-in with roles: employer, worker, admin.
-2. Worker profiles: services, Karachi areas covered, hourly rate, bio, rating.
-3. Search by service, zone, area, rate and "available now", with a map (Leaflet + OpenStreetMap).
-4. Booking requests: requested → accepted / declined → completed (or cancelled).
-5. Phone privacy: an employer sees the worker's number only after the worker accepts (`booking_contact_phone()`).
-6. Rehire and favourites from the hiring history.
-7. Availability toggle and weekly schedule.
-8. Two-sided reviews after a completed booking.
-9. Complaints with admin resolution.
-10. WhatsApp support link (+92 309 2827646).
-11. Admin panel `/admin`: complaints, areas, services, user roles, bookings. Others get a 403 page.
-12. Privacy and terms pages (drafts for the owner to review).
-13. Mobile-first, accessible UI with loading, empty and error states.
-14. Error monitoring with Sentry; Cloudflare Turnstile and rate limits on sign-in, bookings, reviews and complaints.
+1. **Sign-in** with an emailed one-time code (no password) and a role: household, worker or admin.
+2. **Landing page** with quick search, popular categories, worker counts per category and top-rated workers.
+3. **Search** by category, zone and area, minimum rating, experience, working days and "available now", with sorting and removable filter chips; map view with Leaflet + OpenStreetMap; save favourites.
+4. **Worker profile**: about, skills, rates, month calendar and weekly hours, rating breakdown, tagged reviews, "Phone verified" and "Confirmed employer" badges, report a profile.
+5. **Booking in three steps**: duration and an open time slot, then details, then a confirmation with a status timeline.
+6. **Booking lifecycle** with coloured status: Pending → Accepted → Completed → Reviewed (or Declined / Cancelled).
+7. **Phone privacy**: a household sees the worker's number only after the worker accepts (`booking_contact_phone()`). The number is never shown in search or on profiles.
+8. **Household dashboard**: bookings table (All / Upcoming / Past), favourites, rehire, and an "Add to calendar" file with a reminder the evening before.
+9. **Worker dashboard** (`/worker/requests`): new requests with accept / decline, next job, week view, availability and profile settings.
+10. **Two-sided reviews** after a completed booking, with tags (e.g. Punctual, Clean work; Clear instructions, Respectful).
+11. **Complaints** and reports, handled by an admin.
+12. **Admin panel** `/admin`: Overview, Users, Workers, Bookings, Reviews, Reports, Categories and areas, Sample data, Activity log. Every admin action needs a reason and is written to the activity log. Everyone else gets a 403 page.
+13. Privacy and terms pages (drafts for the owner to review).
+14. Mobile-first, accessible UI (WCAG AA) with loading, empty and error states.
+15. Security: Row Level Security on every table, Cloudflare Turnstile checked on the server, and rate limits on sign-in, bookings, reviews and complaints. Errors are reported to Sentry.
 
 ## Tech stack
 
-React 19 + Vite + React Router · plain CSS with design tokens · Supabase (Postgres, Auth, Row Level Security, Edge Functions) · Leaflet + OpenStreetMap · Cloudflare Turnstile · Sentry · Resend (SMTP) · Vitest, PGlite and Playwright · GitHub Actions · Vercel.
+React 19 + TypeScript + Vite + React Router · plain CSS with design tokens · Inter font and Lucide icons · Supabase (Postgres, Auth, Row Level Security, Edge Functions) · Leaflet + OpenStreetMap · Cloudflare Turnstile · Sentry · Resend (SMTP) · Vitest, PGlite and Playwright · GitHub Actions · Vercel.
 
 ## Folder structure
 
+npm workspaces: `frontend` (the website) and `backend` (database, Edge Function, seed script).
+
 ```
-src/
-  pages/        one file per route (Home, Search, WorkerProfile, BookingRequest, Dashboard, Complaints, Admin, SignIn, Legal)
-  components/   layout, cards, map, Turnstile, auth guard, dashboard parts
-  lib/          data access, validation, auth, SEO, monitoring, helpers
-  data/         Karachi zones and areas, services, sample data, legal drafts
-  styles/       tokens.css and global.css
-supabase/
-  migrations/   numbered SQL migrations (schema, RLS, functions)
-  functions/    turnstile-verify Edge Function
-  tests/        SQL RLS checks for the live database
-  templates/    OTP email template
-scripts/        seed.ts (sample data and admin), legal-md.ts
-tests/
-  unit/         Vitest unit tests
-  db/           RLS tests on an in-memory Postgres (PGlite)
-  e2e/          Playwright tests
+frontend/
+  src/pages/        one file per route; admin pages in pages/admin/
+  src/components/   layout, cards, calendar, map, Turnstile, auth guard, dashboard parts
+  src/lib/          data access, search, slots, validation, auth, SEO, monitoring
+  src/data/         Karachi zones and areas, the 14 categories, legal drafts
+  src/fixtures/     sample workers, bookings and reviews (also used by the seed script)
+  src/styles/       tokens.css, global.css, prototype.css
+  public/           robots.txt, sitemap.xml, icons
+  tests/unit/       Vitest unit tests
+  tests/e2e/        Playwright tests (fixtures build and a mocked backend)
+backend/
+  supabase/migrations/  numbered SQL migrations (schema, RLS, functions)
+  supabase/functions/   turnstile-verify Edge Function
+  supabase/scripts/     remove_sample_data.sql
+  supabase/tests/       SQL RLS checks for the live database
+  supabase/templates/   OTP email template
+  scripts/seed.ts       sample data and the admin account
+  tests/db/             RLS tests on an in-memory Postgres (PGlite)
+docs/               DEV_LOG.md (decisions), REPORT.md, UI/UX prototype
 ```
 
 ## Run locally
 
-Requires Node 24.
+Requires Node 22 or newer.
 
 ```bash
 npm ci
@@ -103,7 +109,10 @@ npm run seed                                  # sample data + admin role
 
 ### Admin sign-in
 
-Run `npm run seed` with `ADMIN_EMAIL` set. Then sign in at `/signin` with that email address: no password is needed, because a one-time code is emailed to you. The **Admin** link appears in the header.
+1. In `backend/.env.local`, set `ADMIN_EMAIL` to the admin's email address. `ADMIN_PASSWORD` is needed only the first time, to create the account; it is never used to sign in on the site.
+2. Run `npm run seed`. It gives that account the admin role.
+3. Open `/signin`, enter the same email address and type the one-time code that is emailed to you.
+4. Your name in the header now opens the admin panel (`/admin`). Other accounts get a 403 page there, and the database refuses admin actions from them as well.
 
 ## Tests
 
