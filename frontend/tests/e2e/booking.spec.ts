@@ -9,7 +9,7 @@ test.describe('booking request', () => {
     await page.goto(`/book/${SAMPLE_COOK}`)
     await expect(page.getByRole('heading', { name: 'Request a booking' })).toBeVisible()
     const steps = page.getByRole('list', { name: 'Booking steps' }).getByRole('listitem')
-    await expect(steps).toHaveText(['Choose a time', 'Details', 'Request sent'])
+    await expect(steps).toHaveText(['Pick a time', 'Review & send', 'Request sent'])
 
     const step1 = page.getByTestId('booking-step-time')
     await expect(step1.getByLabel('Duration')).toHaveValue('4')
